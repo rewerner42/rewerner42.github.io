@@ -138,7 +138,8 @@ function buildSchemas(language, t) {
         '@type': 'Person',
         '@id': personId,
         name: 'Werner Francis Reineke',
-        givenName: 'Werner Francis',
+        givenName: 'Werner',
+        additionalName: 'Francis',
         familyName: 'Reineke',
         alternateName: ['Werner Reineke'],
         description: PERSON_DESCRIPTION[language],
@@ -179,6 +180,7 @@ function buildSchemas(language, t) {
         knowsLanguage: ['de', 'en'],
         sameAs: [
           'https://www.linkedin.com/in/wernerfrancisreineke/',
+          'https://www.xing.com/profile/WernerFrancis_Reineke',
           'https://www.reineke-technik.de/unternehmen/team/',
           'https://www.wikidata.org/wiki/Q139676500',
         ],
