@@ -140,21 +140,21 @@ const Audio = (() => {
 // ---------- Input ---------------------------------------------------------
 
 const keys = new Set();
-const input = { left: false, right: false, fire: false, bomb: false, bombEdge: false, touchFire: false, touchDir: 0, _bombPrev: false };
+const input = { left: false, right: false, fire: false, bombQueued: false, touchFire: false, touchDir: 0 };
 
 window.addEventListener("keydown", (e) => {
   if (["ArrowLeft","ArrowRight","Space"," ","a","A","d","D","p","P","Shift"].includes(e.key)) e.preventDefault();
   keys.add(e.key.toLowerCase());
   if (e.code === "Space") keys.add("space");
   if (e.key === " ") keys.add("space");
-  if (e.key === "Shift") keys.add("shift");
+  // Queued on the event itself, so one press is one bomb at any frame rate.
+  if (e.key === "Shift" && !e.repeat && Game.state === "playing") input.bombQueued = true;
   if (e.key === "p" || e.key === "P") Game.togglePause();
   if (e.key === "Enter" && (Game.state === "menu" || Game.state === "gameover")) Game.start();
 });
 window.addEventListener("keyup", (e) => {
   keys.delete(e.key.toLowerCase());
   if (e.code === "Space" || e.key === " ") keys.delete("space");
-  if (e.key === "Shift") keys.delete("shift");
 });
 
 function readInput() {
@@ -163,10 +163,6 @@ function readInput() {
   input.left = left;
   input.right = right;
   input.fire = keys.has("space") || input.touchFire;
-  const held = keys.has("shift");
-  input.bombEdge = held && !input._bombPrev;
-  input.bomb = held;
-  input._bombPrev = held;
 }
 
 // Touch controls ----------------------------------------------------------
@@ -350,6 +346,7 @@ const Player = {
     this.bombs = 2;
     this.rapidT = this.shieldT = this.tripleT = this.pierceT = 0;
     this.hitFlash = 0;
+    input.bombQueued = false;
   },
 
   update(dt) {
@@ -365,7 +362,7 @@ const Player = {
 
     this.cooldown = Math.max(0, this.cooldown - dt);
     if (input.fire && this.cooldown === 0) this.shoot();
-    if (input.bombEdge) this.tryBomb();
+    if (input.bombQueued) { input.bombQueued = false; this.tryBomb(); }
 
     this.invuln = Math.max(0, this.invuln - dt);
     this.hitFlash = Math.max(0, this.hitFlash - dt);
@@ -413,13 +410,18 @@ const Player = {
     this.bombs--;
     Audio.bomb();
     Game.shake(28, 0.6);
-    // Flash + nuke all enemies + enemy bullets
-    for (const e of enemies) { killEnemy(e, true); }
+    // Nuke all regular enemies + enemy bullets; a boss only loses a chunk of HP.
+    // Iterate over a copy: killing removes entries from `enemies`.
+    for (const e of [...enemies]) {
+      if (e.isBoss) damageEnemy(e, Math.ceil(e.maxHp * BOMB_BOSS_DAMAGE), e);
+      else killEnemy(e, true);
+    }
     for (let i = bullets.length - 1; i >= 0; i--) {
       if (!bullets[i].friendly) bullets.splice(i, 1);
     }
     emitParticles(this.x, this.y, { count: 60, color: COLORS.yellow, speed: 600, life: 0.9, size: 5 });
     emitParticles(this.x, this.y, { count: 40, color: COLORS.red, speed: 420, life: 1.1, size: 6 });
+    Game.updateHUD();
   },
 
   hit() {
@@ -440,7 +442,7 @@ const Player = {
     Game.combo = 0;
     Game.updateHUD();
     emitParticles(this.x, this.y, { count: 30, color: COLORS.red, speed: 420, life: 0.8, size: 4 });
-    if (this.lives < 0) {
+    if (this.lives <= 0) {
       this.alive = false;
       Audio.death();
       emitParticles(this.x, this.y, { count: 80, color: COLORS.pink, speed: 520, life: 1.2, size: 5 });
@@ -517,7 +519,7 @@ const Player = {
 const bullets = [];
 
 function makeBullet(x, y, vx, vy, color, friendly, pierce = false) {
-  return { x, y, vx, vy, color, friendly, pierce, w: friendly ? 4 : 6, h: friendly ? 14 : 12, life: 3, dead: false, hits: 0 };
+  return { x, y, vx, vy, color, friendly, pierce, w: friendly ? 4 : 6, h: friendly ? 14 : 12, life: 3, dead: false };
 }
 
 function updateBullets(dt) {
@@ -574,8 +576,18 @@ const ENEMY_TYPES = {
   scout:   { w: 44, h: 28, hp: 1, score: 15,  color: COLORS.purple, shape: "squid" },
   elite:   { w: 46, h: 34, hp: 2, score: 25,  color: COLORS.cyan,   shape: "octo" },
   runner:  { w: 34, h: 26, hp: 1, score: 40,  color: COLORS.yellow, shape: "dart" },
-  boss:    { w: 180, h: 80, hp: 60, score: 500, color: COLORS.red,  shape: "boss" },
 };
+
+const BOSS_EVERY = 3;          // every third wave is a boss level
+const BOSS_ENTRY_T = 1.6;      // seconds the boss takes to fly in
+const BOMB_BOSS_DAMAGE = 0.2;  // share of max HP one bomb removes
+
+// Bosses appear in this order and then repeat with more HP.
+const BOSSES = [
+  { name: "MOTHERSHIP",  shape: "mothership",  color: COLORS.red,    w: 180, h: 80,  baseY: 300, sway: 0.8, bob: 30, pause: [0.7, 1.1], attack: attackSpread },
+  { name: "HIVE QUEEN",  shape: "queen",       color: COLORS.purple, w: 160, h: 100, baseY: 330, sway: 0.6, bob: 60, pause: [1.2, 1.5], attack: attackRing },
+  { name: "DREADNOUGHT", shape: "dreadnought", color: COLORS.yellow, w: 220, h: 70,  baseY: 290, sway: 1.1, bob: 12, pause: [1.9, 2.2], attack: attackCurtain },
+];
 
 const Formation = {
   x: 0, y: 0,
@@ -593,22 +605,22 @@ function spawnWave(n) {
   Formation.dir = 1;
   Formation.shootT = 0.8;
 
-  const isBossWave = n > 0 && n % 5 === 0;
-  if (isBossWave) {
-    const t = ENEMY_TYPES.boss;
+  if (n % BOSS_EVERY === 0) {
+    const def = BOSSES[(n / BOSS_EVERY - 1) % BOSSES.length];
+    const hp = 40 + n * 8;
     enemies.push({
-      x: VIEW_W / 2, y: 180,
-      w: t.w, h: t.h,
-      hp: 40 + n * 10, maxHp: 40 + n * 10,
+      ...def,
+      x: VIEW_W / 2, y: -def.h,
+      hp, maxHp: hp,
       type: "boss",
-      score: t.score + n * 50,
-      color: t.color,
-      shape: t.shape,
+      isBoss: true,
+      score: 500 + n * 50,
       phase: 0,
       t: 0,
-      isBoss: true,
+      reload: 0,
+      volley: 0,
+      enraged: false,
     });
-    Formation.speed = 0;
     return;
   }
 
@@ -653,23 +665,81 @@ function enemyShoot(e) {
   Audio.enemyShoot();
 }
 
-function bossShoot(e) {
-  // three-way spread + occasional aimed shot
-  const ang = -Math.PI / 2;
-  const spread = 0.25;
-  for (let i = -1; i <= 1; i++) {
-    const a = ang + spread * i + Math.PI; // downward (+ PI)
-    const vx = Math.cos(a) * 280;
-    const vy = Math.sin(a) * 280 + 160;
-    bullets.push(makeBullet(e.x + i * 40, e.y + e.h / 2, vx, vy, COLORS.red, false));
+// ---------- Bosses --------------------------------------------------------
+
+function bossBullet(x, y, vx, vy, color) {
+  const b = makeBullet(x, y, vx, vy, color, false);
+  b.life = 10; // slow boss shots must still reach the player
+  bullets.push(b);
+}
+
+function aimedShot(e) {
+  if (!Player.alive) return;
+  const dx = Player.x - e.x;
+  const dy = Player.y - e.y;
+  const m = Math.hypot(dx, dy) || 1;
+  bossBullet(e.x, e.y + e.h / 2, (dx / m) * 300, (dy / m) * 300, COLORS.yellow);
+}
+
+// Mothership: fan of shots plus an occasional aimed one.
+function attackSpread(e) {
+  const half = e.enraged ? 2 : 1;
+  for (let i = -half; i <= half; i++) {
+    const a = Math.PI / 2 + 0.25 * i;
+    bossBullet(e.x + i * 40, e.y + e.h / 2, Math.cos(a) * 280, Math.sin(a) * 280 + 160, COLORS.red);
   }
-  if (Math.random() < 0.6 && Player.alive) {
-    const dx = Player.x - e.x;
-    const dy = Player.y - e.y;
-    const m = Math.hypot(dx, dy) || 1;
-    bullets.push(makeBullet(e.x, e.y + e.h / 2, (dx / m) * 300, (dy / m) * 300, COLORS.yellow, false));
+  if (Math.random() < 0.6) aimedShot(e);
+}
+
+// Hive Queen: half ring, shifted on every other volley.
+function attackRing(e) {
+  const count = e.enraged ? 12 : 9;
+  const step = (Math.PI * 0.8) / (count - 1);
+  const shift = e.volley % 2 ? step / 2 : 0;
+  for (let i = 0; i < count; i++) {
+    const a = Math.PI * 0.1 + i * step + shift;
+    bossBullet(e.x, e.y + e.h / 4, Math.cos(a) * 230, Math.sin(a) * 230, COLORS.pink);
   }
-  Audio.enemyShoot();
+}
+
+// Dreadnought: a wall of shots with one gap to slip through.
+function attackCurtain(e) {
+  const gap = e.enraged ? 150 : 190;
+  const gapX = clamp(Player.x + rand(-220, 220), MARGIN + gap / 2, VIEW_W - MARGIN - gap / 2);
+  for (let x = MARGIN + 10; x <= VIEW_W - MARGIN - 10; x += 52) {
+    if (Math.abs(x - gapX) < gap / 2) continue;
+    bossBullet(x, e.y + e.h / 2, 0, 250, COLORS.yellow);
+  }
+  if (e.enraged) aimedShot(e);
+}
+
+function updateBoss(boss, dt) {
+  boss.t += dt;
+  const moveT = boss.t - BOSS_ENTRY_T;
+  if (moveT < 0) {
+    const eased = 1 - Math.pow(1 - boss.t / BOSS_ENTRY_T, 3);
+    boss.y = lerp(-boss.h, boss.baseY, eased);
+    return;
+  }
+
+  const range = VIEW_W / 2 - MARGIN - boss.w / 2;
+  boss.x = VIEW_W / 2 + Math.sin(moveT * boss.sway) * range;
+  boss.y = boss.baseY + Math.sin(moveT * 1.2) * boss.bob;
+
+  if (!boss.enraged && boss.hp <= boss.maxHp / 2) {
+    boss.enraged = true;
+    emitScorePopup(boss.x, boss.y + boss.h, "ENRAGED!", COLORS.red);
+    Game.shake(20, 0.5);
+    Audio.boom();
+  }
+
+  boss.reload -= dt;
+  if (boss.reload <= 0) {
+    boss.reload = rand(...boss.pause) * (boss.enraged ? 0.7 : 1);
+    boss.attack(boss);
+    boss.volley++;
+    Audio.enemyShoot();
+  }
 }
 
 function updateEnemies(dt) {
@@ -722,19 +792,11 @@ function updateEnemies(dt) {
       }
     }
   } else {
-    // Boss update
-    boss.t += dt;
-    boss.x = VIEW_W / 2 + Math.sin(boss.t * 0.8) * (VIEW_W / 2 - 140);
-    boss.y = 200 + Math.sin(boss.t * 1.2) * 30;
-    boss.phase -= dt;
-    if (boss.phase <= 0) {
-      boss.phase = 0.6 + Math.random() * 0.4;
-      bossShoot(boss);
-    }
+    updateBoss(boss, dt);
   }
 
   // Check if enemies reached player
-  for (const e of enemies) {
+  for (const e of [...enemies]) {
     if (e.y + e.h / 2 > Player.y - 24 && Player.alive && !e.isBoss) {
       Player.hit();
       killEnemy(e, false);
@@ -758,7 +820,9 @@ function drawEnemy(e) {
     case "squid": drawSquid(e, pulse); break;
     case "octo": drawOcto(e, pulse); break;
     case "dart": drawDart(e, pulse); break;
-    case "boss": drawBoss(e); break;
+    case "mothership": drawMothership(e); break;
+    case "queen": drawQueen(e); break;
+    case "dreadnought": drawDreadnought(e); break;
   }
 
   ctx.restore();
@@ -766,8 +830,16 @@ function drawEnemy(e) {
   // Boss HP bar
   if (e.isBoss) {
     const barW = 360, barH = 10;
-    const bx = VIEW_W / 2 - barW / 2, by = 70;
+    // Low enough to stay clear of the HUD and the powerup tray.
+    const bx = VIEW_W / 2 - barW / 2, by = 190;
     ctx.save();
+    ctx.font = "700 18px 'Orbitron', 'Space Grotesk', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = e.color;
+    ctx.shadowColor = e.color;
+    ctx.shadowBlur = 10;
+    ctx.fillText(e.name, VIEW_W / 2, by - 8);
+    ctx.shadowBlur = 0;
     ctx.fillStyle = "rgba(255,255,255,0.06)";
     ctx.fillRect(bx, by, barW, barH);
     const pct = e.hp / e.maxHp;
@@ -870,7 +942,67 @@ function drawDart(e, pulse) {
   ctx.fill();
 }
 
-function drawBoss(e) {
+function drawQueen(e) {
+  const w = e.w, h = e.h;
+  const flap = Math.sin(e.t * 9) * 8;
+  // wings
+  ctx.beginPath();
+  ctx.moveTo(-w / 6, -h / 8);
+  ctx.lineTo(-w / 2, -h / 2 + flap);
+  ctx.lineTo(-w / 2 + 12, h / 8 + flap / 2);
+  ctx.closePath();
+  ctx.moveTo(w / 6, -h / 8);
+  ctx.lineTo(w / 2, -h / 2 + flap);
+  ctx.lineTo(w / 2 - 12, h / 8 + flap / 2);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // body
+  ctx.beginPath();
+  ctx.ellipse(0, 0, w / 5, h / 2 - 6, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  // mandibles
+  ctx.beginPath();
+  ctx.moveTo(-14, h / 2 - 10);
+  ctx.quadraticCurveTo(-34, h / 2 + 8, -8, h / 2 + 12);
+  ctx.moveTo(14, h / 2 - 10);
+  ctx.quadraticCurveTo(34, h / 2 + 8, 8, h / 2 + 12);
+  ctx.stroke();
+  // eyes
+  ctx.fillStyle = e.enraged ? COLORS.red : COLORS.yellow;
+  ctx.shadowColor = ctx.fillStyle;
+  ctx.beginPath();
+  ctx.arc(-10, 12, 5, 0, Math.PI * 2);
+  ctx.moveTo(15, 12);
+  ctx.arc(10, 12, 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawDreadnought(e) {
+  const w = e.w, h = e.h;
+  // hull
+  ctx.beginPath();
+  ctx.moveTo(-w / 2, -h / 4);
+  ctx.lineTo(-w / 3, -h / 2);
+  ctx.lineTo(w / 3, -h / 2);
+  ctx.lineTo(w / 2, -h / 4);
+  ctx.lineTo(w / 2 - 16, h / 4);
+  ctx.lineTo(w / 5, h / 4);
+  ctx.lineTo(0, h / 2);
+  ctx.lineTo(-w / 5, h / 4);
+  ctx.lineTo(-w / 2 + 16, h / 4);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // turrets
+  ctx.beginPath();
+  for (const tx of [-w / 3, -w / 5, w / 5, w / 3]) ctx.rect(tx - 6, h / 4, 12, 12);
+  ctx.fill(); ctx.stroke();
+  // bridge
+  ctx.fillStyle = e.enraged ? COLORS.red : COLORS.cyan;
+  ctx.shadowColor = ctx.fillStyle;
+  ctx.fillRect(-30, -h / 4, 60, 8);
+}
+
+function drawMothership(e) {
   const w = e.w, h = e.h;
   const t = e.t;
   // outer hull
@@ -889,9 +1021,9 @@ function drawBoss(e) {
   ctx.fill(); ctx.stroke();
 
   // core
-  ctx.shadowColor = COLORS.yellow;
+  ctx.shadowColor = e.enraged ? COLORS.red : COLORS.yellow;
   ctx.shadowBlur = 26;
-  ctx.fillStyle = COLORS.yellow;
+  ctx.fillStyle = e.enraged ? COLORS.red : COLORS.yellow;
   const pulse = 0.8 + Math.sin(t * 6) * 0.2;
   ctx.beginPath();
   ctx.arc(0, 0, 14 * pulse, 0, Math.PI * 2);
@@ -1074,6 +1206,8 @@ function killEnemy(e, silent) {
     Game.shake(32, 1.0);
     emitParticles(e.x, e.y, { count: 120, color: e.color, speed: 700, life: 1.4, size: 6 });
     emitParticles(e.x, e.y, { count: 80, color: COLORS.yellow, speed: 520, life: 1.6, size: 5 });
+    // Flag instead of splice: we may be inside the bullet loop right now.
+    for (const b of bullets) if (!b.friendly) b.dead = true;
   } else if (!silent) {
     Audio.hit();
   }
@@ -1112,17 +1246,16 @@ function damageEnemy(e, amount, from) {
 function handleCollisions() {
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
+    if (b.dead) continue;
     if (b.friendly) {
-      // vs enemies
+      // vs enemies; a piercing bullet damages each enemy only once
       let hit = false;
-      for (const e of enemies) {
-        if (aabb(b, e)) {
-          const killed = damageEnemy(e, 1, b);
-          hit = true;
-          if (!b.pierce) break;
-          b.hits++;
-          if (b.hits > 3) break;
-        }
+      for (const e of [...enemies]) {
+        if (b.seen?.has(e) || !aabb(b, e)) continue;
+        damageEnemy(e, 1, b);
+        hit = true;
+        if (!b.pierce) break;
+        (b.seen ??= new Set()).add(e);
       }
       if (hit && !b.pierce) { bullets.splice(i, 1); continue; }
 
@@ -1185,7 +1318,7 @@ const Game = {
     this.waveIntroT = 1.6;
     this.waveKills = 0;
     this.waveDrops = 0;
-    this.waveAnnounce = this.wave % 5 === 0 ? `BOSS — WAVE ${this.wave}` : `WAVE ${this.wave}`;
+    this.waveAnnounce = this.wave % BOSS_EVERY === 0 ? `BOSS — WAVE ${this.wave}` : `WAVE ${this.wave}`;
     Audio.wave();
   },
 
@@ -1256,20 +1389,35 @@ const Game = {
     document.getElementById("comboFill").style.width =
       `${clamp((this.combo % 5) / 5 * 100 + (mult > 1 ? 20 : 0), 0, 100)}%`;
 
-    const tray = document.getElementById("powerup-tray");
-    const chips = [];
-    if (Player.rapidT > 0)  chips.push(chip("rapid",  "RAPID",  Player.rapidT,  8));
-    if (Player.tripleT > 0) chips.push(chip("triple", "TRIPLE", Player.tripleT, 8));
-    if (Player.shieldT > 0) chips.push(chip("shield", "SHIELD", Player.shieldT, 10));
-    if (Player.pierceT > 0) chips.push(chip("pierce", "PIERCE", Player.pierceT, 8));
-    if (Player.bombs > 0)   chips.push(`<div class="pu-chip" style="--pct:100%">✦ ×${Player.bombs}</div>`);
-    tray.innerHTML = chips.join("");
+    this.updateTray();
+  },
+
+  updateTray() {
+    setChip("rapid",  "RAPID",  Player.rapidT / 8);
+    setChip("triple", "TRIPLE", Player.tripleT / 8);
+    setChip("shield", "SHIELD", Player.shieldT / 10);
+    setChip("pierce", "PIERCE", Player.pierceT / 8);
+    setChip("bomb", `✦ ×${Player.bombs}`, Player.bombs > 0 ? 1 : 0);
   },
 };
 
-function chip(cls, label, t, max) {
-  const pct = clamp((t / max) * 100, 0, 100);
-  return `<div class="pu-chip ${cls}" style="--pct:${pct}%">${label}</div>`;
+const trayChips = new Map();
+
+// Chips stay in the DOM between updates, so their entry animation plays only once.
+function setChip(key, label, fraction) {
+  let el = trayChips.get(key);
+  if (fraction <= 0) {
+    if (el) { el.remove(); trayChips.delete(key); }
+    return;
+  }
+  if (!el) {
+    el = document.createElement("div");
+    el.className = `pu-chip ${key}`;
+    document.getElementById("powerup-tray").appendChild(el);
+    trayChips.set(key, el);
+  }
+  if (el.textContent !== label) el.textContent = label;
+  el.style.setProperty("--pct", `${Math.round(clamp(fraction, 0, 1) * 100)}%`);
 }
 
 function showOverlay(id) { document.getElementById(id).classList.add("active"); }
@@ -1303,6 +1451,13 @@ function drawWaveIntro() {
   ctx.font = "700 56px 'Orbitron', 'Space Grotesk', sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(Game.waveAnnounce, VIEW_W / 2, VIEW_H / 2 - 20);
+  const boss = enemies.find((e) => e.isBoss);
+  if (boss) {
+    ctx.fillStyle = boss.color;
+    ctx.shadowColor = boss.color;
+    ctx.font = "700 34px 'Orbitron', 'Space Grotesk', sans-serif";
+    ctx.fillText(boss.name, VIEW_W / 2, VIEW_H / 2 + 34);
+  }
   ctx.restore();
 }
 
@@ -1368,6 +1523,7 @@ function frame() {
       stepLogic(FIXED_DT);
       accumulator -= FIXED_DT;
     }
+    Game.updateTray(); // powerup timers run down between HUD events
   } else {
     // Still let cosmetic things breathe (stars, particles)
     updateStars(dt);
