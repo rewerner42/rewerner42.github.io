@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>Fuchsjagd – Reineke Technik</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #05070f; color: #fff; overflow: hidden;
+    font-family: system-ui, -apple-system, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px;
+    font-family: 'Avenir Next Condensed', 'Bahnschrift', 'Roboto Condensed', system-ui, sans-serif; }
+  #hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: var(--w); font-weight: 600; font-size: 11px;
+    letter-spacing: .18em; text-transform: uppercase; color: #6f8bb0; font-variant-numeric: tabular-nums; }
+  #hud span { background: linear-gradient(135deg, #12203a, #0a1122); border-bottom: 2px solid #22e4ff; padding: 5px 10px;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+  #hud b { display: block; color: #fff; font-size: 20px; letter-spacing: .06em; }
+  canvas { width: var(--w); height: calc(var(--w) * 588 / 532); display: block; }
+  :root { --w: min(96vw, 532px, calc((100vh - 80px) * 532 / 588)); }
+  #pad { display: none; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 48px); gap: 6px; }
+  #pad button { background: #0e1a30; color: #22e4ff; border: 0; font-size: 20px;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+  #pad button:active { background: #22e4ff; color: #05070f; }
+  @media (pointer: coarse) {
+    #pad { display: grid; }
+    :root { --w: min(96vw, 532px, calc((100vh - 190px) * 532 / 588)); }
+  }
+</style>
+</head>
+<body>
+<div id="hud">
+  <span>Punkte <b id="score">0</b></span>
+  <span>Level <b id="level">1</b></span>
+  <span>Leben <b id="lives">3</b></span>
+  <span>Rekord <b id="best">0</b></span>
+</div>
+<canvas id="c" aria-label="Spielfeld Fuchsjagd"></canvas>
+<div id="pad">
+  <span></span><button data-d="up" aria-label="hoch">▲</button><span></span>
+  <button data-d="left" aria-label="links">◀</button><button data-d="down" aria-label="runter">▼</button><button data-d="right" aria-label="rechts">▶</button>
+</div>
+<script>
+'use strict';
+const COLS = 19, ROWS = 21, T = 28, W = COLS * T, H = ROWS * T;
+const DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+const START = { x: 9, y: 15 }, DEN = { x: 9, y: 5 };
+const RED = '#dc0c23';
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = W * dpr; canvas.height = H * dpr;
+
+/* ---------- Reineke-Fuchs (Logo als Vektorpfad) ---------- */
+const FOX_D = 'M107.482,67.144a.865.865,0,0,0,.092-.774l-11-28.449L103.31,1A.848.848,0,0,0,102,.158L71.766,21.475H43.324L13.093.158A.848.848,0,0,0,11.781,1l6.733,36.926-11,28.448a.869.869,0,0,0,.347,1.022L51.146,93.7c.539.455,3.7,3.032,6.146,3.032,2.328,0,6.087-2.632,6.618-3.012l43.316-26.329A1.2,1.2,0,0,0,107.482,67.144ZM42.658,23.59l13.769,34.67c-.567.2-13.73,4.186-13.888,4.256L20.66,38.166C25.679,34.839,37.525,26.992,42.658,23.59Zm3.112,48.133-2.439-7.69,13.373-4.1V86.8l-4.68,4.648ZM58.386,86.8V59.934l13.373,4.1L63.066,91.448ZM72.55,62.515c-1.618-.5-12.029-3.683-13.887-4.256L72.432,23.59l22,14.577L93.3,39.425Zm-15.005-6L44.3,23.157h26.5ZM32.686,65.224l11.573,7.3,5.9,18.609L10.906,67.273Zm38.145,7.3,11.573-7.3,21.78,2.05L64.93,91.133ZM74.56,62.8C76,61.2,94.486,40.616,95.417,39.585l10.1,26.123ZM95.108,36.6l-21.585-14.3L101.286,2.718Zm-53.541-14.3L19.982,36.6,13.8,2.718ZM19.674,39.585,40.53,62.8,9.575,65.708Z';
+const FOX_FULL = new Path2D(FOX_D);
+const FOX_OUTLINE = new Path2D(FOX_D.slice(0, FOX_D.indexOf('Z') + 1));
+const FOX_W = 102, FOX_CX = 57.4, FOX_CY = 48;
+
+// Die Schnauze zeigt in Blickrichtung. Beim Zuschnappen klappen die beiden
+// Logo-Hälften um einen Drehpunkt zwischen den Ohren auseinander.
+function drawFox(x, y, size, angle, mouth) {
+  const s = size / FOX_W;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle - Math.PI / 2);
+  ctx.scale(s, s);
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(0, -22);
+    ctx.rotate(-side * mouth);
+    ctx.translate(0, 22);
+    ctx.beginPath();
+    ctx.rect(side < 0 ? -80 : 0, -80, 80, 160);
+    ctx.clip();
+    ctx.translate(-FOX_CX, -FOX_CY);
+    ctx.fillStyle = '#fff';
+    ctx.fill(FOX_OUTLINE);
+    ctx.fillStyle = RED;
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = 2.5;
+    ctx.fill(FOX_FULL);
+    ctx.stroke(FOX_FULL);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* ---------- Labyrinth: jedes Level neu erzeugt, spiegelsymmetrisch ---------- */
+function makeRandom(seed) {
+  return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+}
+
+function makeMaze(level) {
+  const rnd = makeRandom(1000 + level * 7919);
+  const g = Array.from({ length: ROWS }, () => Array(COLS).fill('#'));
+  const half = (COLS - 1) / 2;
+  const carve = (x, y) => { g[y][x] = '.'; g[y][COLS - 1 - x] = '.'; };
+  const neighbours = (x, y) => Object.values(DIRS)
+    .map(([dx, dy]) => ({ x: x + dx * 2, y: y + dy * 2, wx: x + dx, wy: y + dy }))
+    .filter(n => n.x >= 1 && n.x <= half && n.y >= 1 && n.y < ROWS - 1);
+
+  const seen = new Set(['1,1']);
+  const stack = [{ x: 1, y: 1 }];
+  carve(1, 1);
+  while (stack.length) {
+    const c = stack[stack.length - 1];
+    const free = neighbours(c.x, c.y).filter(n => !seen.has(n.x + ',' + n.y));
+    if (!free.length) { stack.pop(); continue; }
+    const n = free[Math.floor(rnd() * free.length)];
+    carve(n.wx, n.wy); carve(n.x, n.y);
+    seen.add(n.x + ',' + n.y);
+    stack.push(n);
+  }
+  // Sackgassen öffnen, damit man den Verfolgern entkommen kann
+  for (let y = 1; y < ROWS - 1; y += 2) {
+    for (let x = 1; x <= half; x += 2) {
+      const all = neighbours(x, y);
+      const closed = all.filter(n => g[n.wy][n.wx] === '#');
+      const open = all.length - closed.length + (x === half && g[y][x + 1] !== '#' ? 1 : 0);
+      if (closed.length && (open < 2 || rnd() < 0.12)) {
+        const n = closed[Math.floor(rnd() * closed.length)];
+        carve(n.wx, n.wy);
+      }
+    }
+  }
+  for (const [x, y] of [[1, 7], [COLS - 2, 7], [5, ROWS - 2], [COLS - 6, ROWS - 2]]) g[y][x] = 'o';
+  g[START.y][START.x] = ' ';
+  g[DEN.y][DEN.x] = ' ';
+  return g;
+}
+
+const open = (x, y) => y >= 0 && y < ROWS && x >= 0 && x < COLS && game.maze[y][x] !== '#';
+
+/* ---------- Klang (eigene Synthesizer-Töne) ---------- */
+let audio = null, muted = false;
+function initAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!audio && AC) audio = new AC();
+  if (audio && audio.state === 'suspended') audio.resume();
+}
+function tone(from, to, dur, type = 'square', vol = 0.05, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.currentTime + delay;
+  const o = audio.createOscillator(), a = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  a.gain.setValueAtTime(vol, t);
+  a.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(a).connect(audio.destination);
+  o.start(t); o.stop(t + dur);
+}
+let biteHigh = false;
+const sfx = {
+  bite()   { biteHigh = !biteHigh; tone(biteHigh ? 520 : 390, biteHigh ? 260 : 195, 0.07, 'triangle', 0.09); },
+  shield() { [330, 440, 660, 880].forEach((f, i) => tone(f, f * 1.02, 0.12, 'square', 0.05, i * 0.07)); },
+  catch()  { tone(200, 1400, 0.25, 'sawtooth', 0.06); },
+  die()    { tone(600, 60, 0.9, 'sawtooth', 0.08); },
+  win()    { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'triangle', 0.09, i * 0.11)); },
+};
+
+/* ---------- Spielzustand ---------- */
+const ENEMIES = [
+  { name: 'Virus',      color: '#5ee05a', delay: 0 },
+  { name: 'Bug',        color: '#ffb02e', delay: 4 },
+  { name: 'Ransomware', color: '#c77dff', delay: 8 },
+  { name: 'Spam',       color: '#4fd8eb', delay: 12 },
+];
+
+let best = 0;
+try { best = Number(localStorage.getItem('fuchsjagd-best')) || 0; } catch (e) {}
+
+const game = { state: 'title', score: 0, level: 1, lives: 3, maze: null, fox: null, enemies: [],
+  dots: 0, shield: 0, combo: 0, time: 0, timer: 0, particles: [], texts: [], eaten: [] };
+
+const actor = (p) => ({ x: p.x, y: p.y, dx: 0, dy: 0, t: 0 });
+const pos = (a) => ({ x: (a.x + a.dx * a.t + 0.5) * T, y: (a.y + a.dy * a.t + 0.5) * T });
+
+function resetActors() {
+  game.fox = Object.assign(actor(START), { want: null, angle: Math.PI, bite: 0 });
+  game.enemies = ENEMIES.map(e => Object.assign(actor(DEN), e, { wait: e.delay, scared: false }));
+  game.shield = 0; game.time = 0; game.particles = []; game.texts = []; game.eaten = [];
+}
+
+function loadLevel() {
+  game.maze = makeMaze(game.level);
+  game.dots = game.maze.flat().filter(c => c === '.' || c === 'o').length;
+  resetActors();
+  game.state = 'ready'; game.timer = 1.8;
+}
+
+function newGame() {
+  game.score = 0; game.level = 1; game.lives = 3;
+  loadLevel();
+}
+
+function addScore(n) {
+  game.score += n;
+  if (game.score > best) {
+    best = game.score;
+    try { localStorage.setItem('fuchsjagd-best', String(best)); } catch (e) {}
+  }
+}
+
+/* ---------- Bewegung ---------- */
+// Bewegt eine Figur um dist Felder; choose() entscheidet an jeder Feldmitte.
+function move(a, dist, choose, arrive) {
+  while (dist > 1e-9) {
+    if (a.t === 0) {
+      choose(a);
+      if ((!a.dx && !a.dy) || !open(a.x + a.dx, a.y + a.dy)) { a.dx = a.dy = 0; return; }
+    }
+    const step = Math.min(dist, 1 - a.t);
+    a.t += step; dist -= step;
+    if (a.t >= 1 - 1e-9) {
+      a.x += a.dx; a.y += a.dy; a.t = 0;
+      if (arrive) arrive(a);
+    }
+  }
+}
+
+function reverse(a) {
+  if (a.t > 0) { a.x += a.dx; a.y += a.dy; a.t = 1 - a.t; }
+  a.dx = -a.dx; a.dy = -a.dy;
+}
+
+function chooseFox(f) {
+  if (!f.want) return;
+  const [dx, dy] = DIRS[f.want];
+  if (open(f.x + dx, f.y + dy)) { f.dx = dx; f.dy = dy; }
+}
+
+function eat(f) {
+  const c = game.maze[f.y][f.x];
+  if (c !== '.' && c !== 'o') return;
+  game.maze[f.y][f.x] = ' ';
+  game.dots--;
+  f.bite = 0.22;
+  const px = (f.x + 0.5) * T, py = (f.y + 0.5) * T;
+  game.eaten.push({ x: px, y: py, r: c === 'o' ? 8 : 3.5, life: 0.14 });
+  for (let i = 0; i < (c === 'o' ? 24 : 5); i++) {
+    const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 60;
+    game.particles.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.35, color: i % 2 ? RED : '#9fe8ff' });
+  }
+  if (c === 'o') {
+    addScore(50);
+    game.shield = Math.max(3, 8 - game.level * 0.5);
+    game.combo = 0;
+    for (const e of game.enemies) { e.scared = true; reverse(e); }
+    sfx.shield();
+  } else {
+    addScore(10);
+    sfx.bite();
+  }
+  if (game.dots === 0) { game.state = 'won'; game.timer = 2.2; sfx.win(); }
+}
+
+function chooseEnemy(e) {
+  let options = Object.values(DIRS).filter(([dx, dy]) => open(e.x + dx, e.y + dy));
+  const forward = options.filter(([dx, dy]) => !(dx === -e.dx && dy === -e.dy));
+  if (forward.length) options = forward;
+  const f = game.fox;
+  let target = { x: f.x, y: f.y };
+  let randomness = Math.max(0.05, 0.3 - game.level * 0.03);
+  if (e.name === 'Bug') target = { x: f.x + f.dx * 4, y: f.y + f.dy * 4 };
+  if (e.name === 'Ransomware' && Math.abs(e.x - f.x) + Math.abs(e.y - f.y) < 6) target = { x: 1, y: ROWS - 2 };
+  if (e.name === 'Spam') randomness += 0.45;
+  if (!e.scared && game.time % 27 > 20) target = { x: ENEMIES.findIndex(n => n.name === e.name) % 2 ? COLS - 2 : 1, y: 1 };
+  const dist = ([dx, dy]) => (e.x + dx - target.x) ** 2 + (e.y + dy - target.y) ** 2;
+  options.sort((a, b) => e.scared ? dist(b) - dist(a) : dist(a) - dist(b));
+  const random = Math.random() < (e.scared ? 0.35 : randomness);
+  [e.dx, e.dy] = options[random ? Math.floor(Math.random() * options.length) : 0];
+}
+
+/* ---------- Ablauf ---------- */
+function update(dt) {
+  game.particles = game.particles.filter(p => (p.life -= dt) > 0);
+  for (const p of game.particles) { p.x += p.vx * dt; p.y += p.vy * dt; }
+  game.texts = game.texts.filter(t => (t.life -= dt) > 0);
+  game.eaten = game.eaten.filter(d => (d.life -= dt) > 0);
+  if (game.fox) game.fox.bite = Math.max(0, game.fox.bite - dt);
+
+  if (game.state === 'ready') {
+    if ((game.timer -= dt) <= 0) game.state = 'play';
+  } else if (game.state === 'won') {
+    if ((game.timer -= dt) <= 0) { game.level++; loadLevel(); }
+  } else if (game.state === 'dying') {
+    if ((game.timer -= dt) <= 0) {
+      if (game.lives <= 0) game.state = 'over';
+      else { resetActors(); game.state = 'ready'; game.timer = 1.4; }
+    }
+  } else if (game.state === 'play') {
+    play(dt);
+  }
+}
+
+function play(dt) {
+  game.time += dt;
+  const f = game.fox;
+  if (game.shield > 0 && (game.shield -= dt) <= 0) for (const e of game.enemies) e.scared = false;
+
+  if (f.want) {
+    const [dx, dy] = DIRS[f.want];
+    if (dx === -f.dx && dy === -f.dy && (dx || dy)) reverse(f);
+  }
+  move(f, 5.6 * dt, chooseFox, eat);
+  if (f.dx || f.dy) f.angle = Math.atan2(f.dy, f.dx);
+  if (game.state !== 'play') return;
+
+  const base = Math.min(5.5, 3.9 + game.level * 0.25);
+  for (const e of game.enemies) {
+    if (e.wait > 0) { e.wait -= dt; continue; }
+    move(e, (e.scared ? base * 0.55 : base) * dt, chooseEnemy);
+    const a = pos(e), b = pos(f);
+    if (Math.hypot(a.x - b.x, a.y - b.y) > T * 0.7) continue;
+    if (e.scared) {
+      const points = 200 * 2 ** game.combo++;
+      addScore(points);
+      game.texts.push({ x: a.x, y: a.y, text: String(points), life: 1 });
+      f.bite = 0.35;
+      Object.assign(e, actor(DEN), { scared: false, wait: 3 });
+      sfx.catch();
+    } else {
+      game.lives--;
+      game.state = 'dying'; game.timer = 1.3;
+      sfx.die();
+      return;
+    }
+  }
+}
+
+/* ---------- Zeichnen ---------- */
+const CYAN = '#22e4ff';
+
+// Vieleck aus Punkten [x, y]
+function poly(c, pts) {
+  c.beginPath();
+  pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+  c.closePath();
+}
+// Regelmäßiges n-Eck bzw. Stern, wenn inner gesetzt ist
+function ngon(c, x, y, n, r, rot = 0, inner = r) {
+  const k = inner === r ? 1 : 2;
+  poly(c, Array.from({ length: n * k }, (_, i) => {
+    const a = rot + i * Math.PI * 2 / (n * k), q = i % k ? inner : r;
+    return [x + Math.cos(a) * q, y + Math.sin(a) * q];
+  }));
+}
+
+// Wände und Raster ändern sich nur pro Level und werden zwischengespeichert
+const wallLayer = document.createElement('canvas');
+let wallMaze = null;
+function renderWalls() {
+  wallMaze = game.maze;
+  wallLayer.width = canvas.width; wallLayer.height = canvas.height;
+  const c = wallLayer.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.strokeStyle = 'rgba(90,130,200,.09)';
+  c.lineWidth = 1;
+  c.beginPath();
+  for (let x = 0; x <= W; x += T) { c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, H); }
+  for (let y = 0; y <= H; y += T) { c.moveTo(0, y + 0.5); c.lineTo(W, y + 0.5); }
+  c.stroke();
+  const wall = (x, y) => y < ROWS && x < COLS && game.maze[y][x] === '#';
+  const blocks = (inset) => {
+    const m = 8 + inset, size = T - 2 * m;
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (!wall(x, y)) continue;
+        const px = x * T + m, py = y * T + m;
+        c.fillRect(px, py, size, size);
+        if (wall(x + 1, y)) c.fillRect(px, py, T + size, size);
+        if (wall(x, y + 1)) c.fillRect(px, py, size, T + size);
+      }
+    }
+  };
+  c.shadowColor = CYAN; c.shadowBlur = 9 * dpr;
+  c.fillStyle = CYAN; blocks(0);
+  c.shadowBlur = 0;
+  c.fillStyle = '#0a1730'; blocks(1.6);
+}
+
+function drawMaze() {
+  if (wallMaze !== game.maze) renderWalls();
+  ctx.drawImage(wallLayer, 0, 0, W, H);
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const c = game.maze[y][x], px = (x + 0.5) * T, py = (y + 0.5) * T;
+      if (c === '.') {
+        ctx.fillStyle = '#d6f8ff';
+        ngon(ctx, px, py, 4, 4);
+        ctx.fill();
+      } else if (c === 'o') {
+        drawShield(px, py, 9 + Math.sin(performance.now() / 180) * 1.5);
+      }
+    }
+  }
+}
+
+function drawShield(x, y, r) {
+  const spin = performance.now() / 900;
+  ctx.strokeStyle = CYAN;
+  ctx.lineWidth = 2;
+  ngon(ctx, x, y, 6, r + 2, spin);
+  ctx.stroke();
+  ctx.fillStyle = '#2f7bff';
+  ngon(ctx, x, y, 6, r - 3, -spin);
+  ctx.fill();
+}
+
+function drawEnemy(e) {
+  const { x, y } = pos(e);
+  const warn = game.shield < 2 && Math.floor(game.shield * 6) % 2 === 0;
+  const color = e.scared ? (warn ? '#fff' : '#5a6484') : e.color;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'butt';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8 * dpr;
+  const wiggle = Math.sin(performance.now() / 90);
+  const line = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
+  if (e.name === 'Virus') {
+    ngon(ctx, 0, 0, 8, 14, performance.now() / 700, 8);
+    ctx.fill();
+  } else if (e.name === 'Bug') {
+    for (const s of [-1, 1]) {
+      for (const ly of [-5, 1, 7]) line(s * 6, ly, s * 13, ly + wiggle * 2 * s);
+      line(s * 3, -8, s * 8, -13);
+    }
+    ngon(ctx, 0, 1, 6, 11, Math.PI / 2);
+    ctx.fill();
+  } else if (e.name === 'Ransomware') {
+    poly(ctx, [[-6, 0], [-6, -7], [-3, -11], [3, -11], [6, -7], [6, 0]]);
+    ctx.stroke();
+    poly(ctx, [[-11, -2], [11, -2], [11, 8], [7, 12], [-7, 12], [-11, 8]]);
+    ctx.fill();
+  } else {
+    ctx.rotate(wiggle * 0.12);
+    poly(ctx, [[-12, -8], [8, -8], [12, -4], [12, 9], [-12, 9]]);
+    ctx.fill();
+    ctx.strokeStyle = '#05070f';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-11, -7); ctx.lineTo(0, 0); ctx.lineTo(11, -5); ctx.stroke();
+  }
+  // Visier mit Blickrichtung
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#05070f';
+  poly(ctx, [[-7, 0], [7, 0], [5, 5], [-5, 5]]);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(-4.5 + e.dx * 2, 1.5 + e.dy, 3, 2);
+  ctx.fillRect(1.5 + e.dx * 2, 1.5 + e.dy, 3, 2);
+  ctx.restore();
+}
+
+function drawFoxActor() {
+  const f = game.fox;
+  let { x, y } = pos(f);
+  if (game.state === 'dying') {
+    const k = Math.max(0, game.timer / 1.3);
+    drawFox(x, y, T * 1.35 * k, f.angle + (1 - k) * 12, (1 - k) * 0.8);
+    return;
+  }
+  // beim Biss: Maul weit auf und zu, Kopf federt kurz
+  const chew = f.bite > 0 ? Math.sin(Math.min(1, f.bite / 0.22) * Math.PI) : 0;
+  const idle = (f.dx || f.dy) && game.state === 'play' ? Math.abs(Math.sin(game.time * 9)) * 0.1 : 0;
+  if (game.shield > 0) {
+    ctx.strokeStyle = 'rgba(77,163,255,.8)';
+    ctx.lineWidth = 2;
+    ngon(ctx, x, y, 6, T * 0.9, performance.now() / 500);
+    ctx.stroke();
+  }
+  drawFox(x, y, T * 1.35 * (1 + chew * 0.15), f.angle, idle + chew * 0.5);
+}
+
+function drawDotIntoMouth() {
+  const p = pos(game.fox);
+  for (const d of game.eaten) {
+    const k = d.life / 0.14;
+    const mx = p.x + Math.cos(game.fox.angle) * 9, my = p.y + Math.sin(game.fox.angle) * 9;
+    ctx.fillStyle = '#9fe8ff';
+    const r = d.r * k;
+    ctx.fillRect(mx + (d.x - mx) * k - r, my + (d.y - my) * k - r, r * 2, r * 2);
+  }
+}
+
+const FONT = "'Avenir Next Condensed', 'Bahnschrift', 'Roboto Condensed', system-ui, sans-serif";
+function text(str, y, size, color = '#fff', spacing = 2) {
+  ctx.font = `700 ${size}px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = spacing + 'px';
+  ctx.fillText(str.toUpperCase(), W / 2, y);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+function panel(y, h) {
+  const l = 24, r = W - 24, k = 14;
+  poly(ctx, [[l + k, y], [r, y], [r, y + h - k], [r - k, y + h], [l, y + h], [l, y + k]]);
+  ctx.fillStyle = 'rgba(8,16,34,.94)';
+  ctx.fill();
+  ctx.strokeStyle = CYAN;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+// Eckwinkel wie bei einem Zielvisier
+function brackets(m, len) {
+  ctx.strokeStyle = CYAN;
+  ctx.lineWidth = 3;
+  for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) {
+    ctx.beginPath(); ctx.moveTo(x + sx * len, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * len); ctx.stroke();
+  }
+}
+
+function drawTitle() {
+  brackets(16, 44);
+  ctx.shadowColor = RED; ctx.shadowBlur = 18 * dpr;
+  text('Fuchsjagd', 110, 64, '#ff3b52', 8);
+  ctx.shadowBlur = 0;
+  text('Reineke Technik', 160, 18, CYAN, 9);
+  ctx.fillStyle = CYAN;
+  ctx.fillRect(W / 2 - 130, 184, 260, 2);
+  // Vorschau: der Fuchs frisst eine Reihe Datenbits
+  const cycle = (performance.now() / 2600) % 1;
+  const fx = -40 + cycle * (W + 80);
+  ctx.fillStyle = '#d6f8ff';
+  for (let x = 40; x < W - 20; x += 40) {
+    if (x > fx + 30) { ngon(ctx, x, 270, 4, 8); ctx.fill(); }
+  }
+  drawFox(fx, 270, 92, 0, Math.abs(Math.sin(performance.now() / 90)) * 0.45);
+  text('Friss alle Datenbits und entkomme Virus, Bug & Co.', 370, 18, '#fff', 1);
+  text('Das Schild macht dich zum Jäger.', 398, 18, CYAN, 1);
+  text('Pfeiltasten / WASD / Wischen', 448, 15, '#6f8bb0');
+  text('P Pause · M Ton', 472, 15, '#6f8bb0');
+  panel(508, 46);
+  text('Enter oder Tippen zum Start', 532, 22, '#fff', 3);
+}
+
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#05070f';
+  ctx.fillRect(0, 0, W, H);
+  if (game.state === 'title') { drawTitle(); return; }
+
+  drawMaze();
+  drawDotIntoMouth();
+  if (game.state !== 'won' && game.state !== 'dying') for (const e of game.enemies) if (e.wait <= 0) drawEnemy(e);
+  if (game.state !== 'over') drawFoxActor();
+  for (const p of game.particles) { ctx.fillStyle = p.color; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
+  for (const t of game.texts) {
+    ctx.font = `700 18px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(t.text, t.x, t.y - (1 - t.life) * 24);
+  }
+  const mid = H / 2;
+  if (game.state === 'ready') { panel(mid - 26, 52); text('Level ' + game.level + ' – los!', mid, 26, '#ffd86b'); }
+  if (game.state === 'won') { panel(mid - 26, 52); text('Geschafft!', mid, 28, '#5ee05a'); }
+  if (game.state === 'paused') { panel(mid - 26, 52); text('Pause', mid, 28); }
+  if (game.state === 'over') {
+    panel(mid - 60, 120);
+    text('Game Over', mid - 20, 36, '#ff4256');
+    text('Enter oder Tippen für neues Spiel', mid + 26, 17);
+  }
+}
+
+function hud() {
+  for (const [id, v] of [['score', game.score], ['level', game.level], ['lives', game.lives], ['best', best]]) {
+    const el = document.getElementById(id);
+    if (el.textContent !== String(v)) el.textContent = v;
+  }
+}
+
+/* ---------- Eingabe ---------- */
+function startOrContinue() {
+  initAudio();
+  if (game.state === 'title' || game.state === 'over') newGame();
+  else if (game.state === 'paused') game.state = game.resume;
+}
+function togglePause() {
+  if (game.state === 'paused') game.state = game.resume;
+  else if (game.state === 'play' || game.state === 'ready') { game.resume = game.state; game.state = 'paused'; }
+}
+function steer(d) { if (game.fox && game.state !== 'paused') game.fox.want = d; }
+
+const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down' };
+addEventListener('keydown', e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (KEYS[k]) { e.preventDefault(); initAudio(); steer(KEYS[k]); }
+  else if (k === 'Enter' || k === ' ') { e.preventDefault(); startOrContinue(); }
+  else if (k === 'p') togglePause();
+  else if (k === 'm') muted = !muted;
+});
+for (const b of document.querySelectorAll('#pad button')) {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (game.state !== 'play' && game.state !== 'ready') startOrContinue(); steer(b.dataset.d); });
+}
+let swipe = null;
+canvas.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; startOrContinue(); });
+canvas.addEventListener('pointermove', e => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+  steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  swipe = { x: e.clientX, y: e.clientY };
+});
+addEventListener('pointerup', () => { swipe = null; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'play') togglePause(); });
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  update(dt);
+  draw();
+  hud();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
