@@ -1,0 +1,136 @@
+import { createContext, Fragment, useContext, useEffect, useState } from 'react';
+import { PATHS } from '../site.js';
+
+const SiteContext = createContext(null);
+export const SiteProvider = SiteContext.Provider;
+
+/** Current page, language, the shared words and a helper for links to other pages in the same language. */
+export function useSite() {
+  const site = useContext(SiteContext);
+  return { ...site, to: (page) => PATHS[page][site.lang] };
+}
+
+const isExternal = (href) => /^https?:/.test(href);
+
+export function Link({ href, newTab = isExternal(href), children, ...rest }) {
+  const extra = newTab ? { target: '_blank', rel: 'noopener' } : {};
+  return (
+    <a href={href} {...extra} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+const TOKEN = /(\[[^\]]+\]\([^)]+\)|\n|E-Mails?|NIS-2|EU-US|Live-Hack(?:ing)?)/;
+const WHOLE = /^(E-Mails?|NIS-2|EU-US|Live-Hack(ing)?)$/;
+const TOGETHER = /(?:§|Art\.|section) \d+(?: \(\w\))*|(?:Abs|Nr|Buchst|no)\. (?=\w)|(?:Seite|page|Punkt|point) (?=\d)|\d (?=(?:Minuten?|minutes?|Stunden?|hours?|Uhr|am|pm)\b)/g;
+
+/** Text from the content files: [label](address) becomes a link, line breaks stay, "E-Mail", "Art. 6" or "15 Minuten" never fall apart. */
+export function T({ children }) {
+  return String(children)
+    .replace(TOGETHER, (match) => match.replaceAll(' ', '\u00a0'))
+    .split(TOKEN)
+    .map((part, i) => {
+      if (part === '\n') return <br key={i} />;
+      if (WHOLE.test(part)) {
+        return (
+          <span key={i} className="nowrap">
+            {part}
+          </span>
+        );
+      }
+      const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      if (link) {
+        return (
+          <Link key={i} href={link[2]}>
+            {link[1]}
+          </Link>
+        );
+      }
+      return <Fragment key={i}>{part}</Fragment>;
+    });
+}
+
+export const Arrow = ({ className = 'arrow' }) => (
+  <svg className={className} aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+    <path d="M3.5 10h12.5M11 5l5 5-5 5" />
+  </svg>
+);
+
+export const Plus = () => (
+  <svg className="plus" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22">
+    <path d="M2 11h18" />
+    <path className="plus-v" d="M11 2v18" />
+  </svg>
+);
+
+export function Section({ tone = 'dark', id, className = '', children, ...rest }) {
+  return (
+    <section id={id} className={`sec tone-${tone} ${className}`.trim()} {...rest}>
+      <div className="wrap">{children}</div>
+    </section>
+  );
+}
+
+export const H2 = ({ children, className = '' }) => (
+  <h2 className={`h2 ${className}`.trim()}>
+    <T>{children}</T>
+  </h2>
+);
+
+export const Lead = ({ children, className = '' }) => (
+  <p className={`lead ${className}`.trim()}>
+    <T>{children}</T>
+  </p>
+);
+
+export const Button = ({ children, ...rest }) => (
+  <Link className="btn" {...rest}>
+    <span>
+      <T>{children}</T>
+    </span>
+  </Link>
+);
+
+export const ArrowLink = ({ children, ...rest }) => (
+  <Link className="arrow-link" {...rest}>
+    <span>
+      <T>{children}</T>
+    </span>
+    <Arrow />
+  </Link>
+);
+
+export function CopyButton({ text, label, className = 'btn' }) {
+  const { c } = useSite();
+  const [state, setState] = useState('idle');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState('done');
+    } catch {
+      setState('failed');
+    }
+  };
+  return (
+    <button type="button" className={className} onClick={copy}>
+      <span aria-live="polite">{{ idle: label, done: c.copied, failed: c.copyFailed }[state]}</span>
+    </button>
+  );
+}
+
+export const mailto = (address, subject, body) =>
+  `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
+
+/** False while rendering on the server and during hydration, then the real answer. CSS already hides what must be hidden. */
+export function usePhone() {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 760px)');
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return phone;
+}
