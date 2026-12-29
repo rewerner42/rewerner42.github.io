@@ -69,8 +69,8 @@ export const imprint = {
 export const privacy = {
   heading: b('Datenschutz', 'Privacy'),
   lead: b(
-    'Diese Website setzt keine Cookies, zeigt keine Werbung und nutzt keine Analysewerkzeuge. Welche Daten trotzdem anfallen, steht hier.',
-    'This website sets no cookies, shows no advertising and uses no analytics tools. This page tells you which data is processed anyway. It is a translation; the German version applies.',
+    'Diese Website setzt selbst keine Cookies, zeigt keine Werbung und nutzt keine Analysewerkzeuge. Welche Daten trotzdem anfallen, steht hier.',
+    'This website itself sets no cookies, shows no advertising and uses no analytics tools. This page tells you which data is processed anyway. It is a translation; the German version applies.',
   ),
   sections: [
     {
@@ -96,8 +96,8 @@ export const privacy = {
           `The pages are hosted on GitHub Pages, a service of GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Netherlands, and GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. GitHub logs and stores visitors’ IP addresses for security purposes. We do not receive these logs. See [GitHub’s privacy statement](${github.en}).`,
         ),
         b(
-          'Ausgeliefert werden sie über Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA. Cloudflare verschlüsselt die Verbindung, beschleunigt die Seiten und wehrt Angriffe ab. Wir sehen dort zusammengefasste Zahlen zu den Abrufen und bei abgewehrten Zugriffen auch die IP-Adresse. Schlägt eine Verbindung fehl, kann Ihr Browser einen technischen Fehlerbericht an Cloudflare schicken. Mehr dazu steht in der [Datenschutzerklärung von Cloudflare](https://www.cloudflare.com/de-de/privacypolicy/).',
-          'They are delivered through Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA. Cloudflare encrypts the connection, speeds up the pages and blocks attacks. There we see summarised figures about page views and, for blocked requests, the IP address as well. If a connection fails, your browser may send a technical error report to Cloudflare. See [Cloudflare’s privacy policy](https://www.cloudflare.com/privacypolicy/).',
+          'Ausgeliefert werden sie über Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA. Cloudflare verschlüsselt die Verbindung, beschleunigt die Seiten und wehrt Angriffe ab. Wirkt ein Zugriff verdächtig, kann Cloudflare zur Prüfung ein technisch nötiges Cookie setzen (§ 25 Abs. 2 Nr. 2 TDDDG). Wir sehen dort zusammengefasste Zahlen zu den Abrufen und bei abgewehrten Zugriffen auch die IP-Adresse. Schlägt eine Verbindung fehl, kann Ihr Browser einen technischen Fehlerbericht an Cloudflare schicken. Mehr dazu steht in der [Datenschutzerklärung von Cloudflare](https://www.cloudflare.com/de-de/privacypolicy/).',
+          'They are delivered through Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA. Cloudflare encrypts the connection, speeds up the pages and blocks attacks. If a request looks suspicious, Cloudflare may set a technically necessary cookie to check it (section 25 (2) no. 2 TDDDG). There we see summarised figures about page views and, for blocked requests, the IP address as well. If a connection fails, your browser may send a technical error report to Cloudflare. See [Cloudflare’s privacy policy](https://www.cloudflare.com/privacypolicy/).',
         ),
         b(
           'Rechtsgrundlage ist unser berechtigtes Interesse, diese Website sicher und zuverlässig anzubieten (Art. 6 Abs. 1 Buchst. f DSGVO).',
