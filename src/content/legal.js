@@ -206,7 +206,7 @@ export const privacy = {
           `Entscheidungen, die allein ein Computer trifft, gibt es auf dieser Website nicht. Für unsere Firmenwebsite gilt eine [eigene Datenschutzerklärung](${LINKS.companyPrivacy}).`,
           `No decisions are made by a computer alone on this website. Our company website has [its own privacy notice (German)](${LINKS.companyPrivacy}).`,
         ),
-        b('Stand: Dezember 2026', 'As of December 2026'),
+        b('Stand: Januar 2027', 'As of January 2027'),
       ],
     },
   ],

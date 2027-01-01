@@ -112,6 +112,10 @@ export const guests = {
   help: {
     heading: b('Allein zu viel?', 'Too much on your own?'),
     text: b('Mein Team bei Reineke Technik geht die Liste mit Ihnen durch.', 'My team at Reineke Technik will go through the list with you.'),
+    sharp: b(
+      'Sie waren auf der Sharp Innovation Tour? Dann fragen Sie bitte Ihre Ansprechperson bei Sharp.',
+      'Were you at the Sharp Innovation Tour? Then please ask your contact at Sharp.',
+    ),
   },
   forward: {
     heading: b('Liste weitergeben', 'Pass the list on'),

@@ -9,6 +9,7 @@ export const PATHS = {
   resources: b('/ressourcen/', '/en/resources/'),
   guests: b('/dabei/', '/en/guests/'),
   about: b('/ueber-mich/', '/en/about/'),
+  tour: b('/sharp-innovation-tour-2027/', '/en/sharp-innovation-tour-2027/'),
   imprint: b('/impressum/', '/en/legal-notice/'),
   privacy: b('/datenschutz/', '/en/privacy/'),
 };

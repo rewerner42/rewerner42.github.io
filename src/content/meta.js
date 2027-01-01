@@ -46,6 +46,16 @@ export const meta = {
       'Werner Francis Reineke runs Reineke Technik GmbH in Salzkotten, Germany, studied cybersecurity in Chicago and shows live on stage how attackers work.',
     ),
   },
+  tour: {
+    title: b(
+      'Sharp Innovation Tour 2027: Live-Hack in fünf Städten | Werner Francis Reineke',
+      'Sharp Innovation Tour 2027: live hack in five cities | Werner Francis Reineke',
+    ),
+    description: b(
+      'Paderborn, Berlin, Neu-Isenburg, Köln, München: Auf der Sharp Innovation Tour zeigt Werner Francis Reineke live, wie aus einer E-Mail ein Angriff wird.',
+      'Paderborn, Berlin, Neu-Isenburg, Cologne, Munich: on the Sharp Innovation Tour, Werner Francis Reineke shows live how an email turns into an attack.',
+    ),
+  },
   imprint: {
     title: b('Impressum | Werner Francis Reineke', 'Legal notice | Werner Francis Reineke'),
     description: b(

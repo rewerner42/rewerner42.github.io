@@ -8,7 +8,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const dist = (...parts) => resolve(root, 'dist', ...parts);
 
 const site = await import(pathToFileURL(dist('ssr', 'entry-server.js')).href);
-const { about, common, COMPANY, meta, ORIGIN, PATHS, pick, render, talk } = site;
+const { about, common, COMPANY, meta, ORIGIN, PATHS, pick, render, talk, tour } = site;
 const template = readFileSync(dist('index.html'), 'utf-8');
 const manifest = JSON.parse(readFileSync(dist('.vite', 'manifest.json'), 'utf-8'));
 
@@ -16,7 +16,7 @@ const LANGS = ['de', 'en'];
 const HTML_LANG = { de: 'de-DE', en: 'en-US' };
 const OG_LOCALE = { de: 'de_DE', en: 'en_US' };
 const PORTRAIT = `${ORIGIN}/werner-francis-reineke.jpg`;
-const PAGE_FILE = { home: 'Home', talk: 'Talk', resources: 'Resources', guests: 'Guests', about: 'About', imprint: 'Legal', privacy: 'Legal', notFound: 'NotFound' };
+const PAGE_FILE = { home: 'Home', talk: 'Talk', resources: 'Resources', guests: 'Guests', about: 'About', tour: 'Tour', imprint: 'Legal', privacy: 'Legal', notFound: 'NotFound' };
 const GAMES = ['/foxman/', '/invade/', '/steinschlag/', '/ballwechsel/'];
 
 const escapeHtml = (value) =>
@@ -158,11 +158,24 @@ const questions = (lang) => ({
   })),
 });
 
+const post = (lang) => ({
+  '@type': 'BlogPosting',
+  '@id': `${url('tour', lang)}#post`,
+  headline: tour.title[lang],
+  description: meta.tour.description[lang],
+  datePublished: tour.published,
+  inLanguage: HTML_LANG[lang],
+  image: PORTRAIT,
+  author: { '@type': 'Person', '@id': PERSON, name: 'Werner Francis Reineke', url: `${ORIGIN}/` },
+  mainEntityOfPage: { '@id': `${url('tour', lang)}#webpage` },
+});
+
 const SCHEMAS = {
   home: (lang) => [website(lang), webPage('ProfilePage', 'home', lang, '#profile', { mainEntity: { '@id': PERSON } }), breadcrumb('home', lang), organization, person(lang)],
   talk: (lang) => [webPage('WebPage', 'talk', lang, '#webpage', { about: { '@id': PERSON } }), breadcrumb('talk', lang), questions(lang)],
   resources: (lang) => [webPage('CollectionPage', 'resources', lang, '#webpage'), breadcrumb('resources', lang)],
   guests: (lang) => [webPage('WebPage', 'guests', lang, '#webpage'), breadcrumb('guests', lang)],
+  tour: (lang) => [webPage('WebPage', 'tour', lang, '#webpage'), breadcrumb('tour', lang), post(lang)],
   about: (lang) => [webPage('AboutPage', 'about', lang, '#webpage', { mainEntity: { '@id': PERSON } }), breadcrumb('about', lang), organization, person(lang)],
 };
 
@@ -207,7 +220,7 @@ function head(page, lang) {
   } else {
     lines.push(
       `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />`,
-      `<meta property="og:type" content="website" />`,
+      `<meta property="og:type" content="${page === 'tour' ? 'article' : 'website'}" />`,
       `<meta property="og:site_name" content="Werner Francis Reineke" />`,
       `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
       `<meta property="og:locale:alternate" content="${OG_LOCALE[lang === 'de' ? 'en' : 'de']}" />`,
@@ -267,7 +280,7 @@ const image = `
     <image:image>
       <image:loc>${PORTRAIT}</image:loc>
     </image:image>`;
-const entries = ['home', 'talk', 'resources', 'guests', 'about'].flatMap((page) =>
+const entries = ['home', 'talk', 'resources', 'guests', 'about', 'tour'].flatMap((page) =>
   LANGS.map(
     (lang) => `
   <url>

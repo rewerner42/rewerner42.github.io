@@ -23,9 +23,9 @@ export function Link({ href, newTab = isExternal(href), children, ...rest }) {
 
 const TOKEN = /(\[[^\]]+\]\([^)]+\)|\n|E-Mails?|NIS-2|EU-US|Live-Hack(?:ing)?)/;
 const WHOLE = /^(E-Mails?|NIS-2|EU-US|Live-Hack(ing)?)$/;
-const TOGETHER = /(?:§|Art\.|section) \d+(?: \(\w\))*|(?:Abs|Nr|Buchst|no)\. (?=\w)|(?:Seite|page|Punkt|point) (?=\d)|\d (?=(?:Minuten?|minutes?|Stunden?|hours?|Uhr|am|pm)\b)/g;
+const TOGETHER = /\bI (?=[a-z])|(?:§|Art\.|section) \d+(?: \(\w\))*|(?:Abs|Nr|Buchst|no)\. (?=\w)|(?:Seite|page|Punkt|point) (?=\d)|\d\.? (?=(?:Minuten?|minutes?|Stunden?|hours?|Uhr|am|pm|Januar|January|Februar|February|März|March)\b)/g;
 
-/** Text from the content files: [label](address) becomes a link, line breaks stay, "E-Mail", "Art. 6" or "15 Minuten" never fall apart. */
+/** Text from the content files: [label](address) becomes a link, line breaks stay, "E-Mail", "Art. 6", "15 Minuten" or "19. Januar" never fall apart. */
 export function T({ children }) {
   return String(children)
     .replace(TOGETHER, (match) => match.replaceAll(' ', '\u00a0'))
@@ -133,4 +133,11 @@ export function usePhone() {
     return () => query.removeEventListener('change', update);
   }, []);
   return phone;
+}
+
+/** True once this day has come. Starts as false everywhere, so the first render matches the finished HTML file. */
+export function useOver(day) {
+  const [over, setOver] = useState(false);
+  useEffect(() => setOver(new Date() >= new Date(day)), [day]);
+  return over;
 }

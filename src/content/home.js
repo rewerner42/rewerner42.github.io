@@ -1,5 +1,6 @@
 import { b } from '../i18n.js';
 import { LINKS } from '../site.js';
+import { common } from './common.js';
 
 /**
  * Nine Mondays. `time` is when the attack gets noticed; the clock, the axis and the weekend bar are drawn from it.
@@ -10,8 +11,7 @@ export const clocks = [
     time: '7:00',
     name: b('Ihr Unternehmen', 'Your company'),
     at: b('in Ihrem Unternehmen', 'at your company'),
-    sender: b('Geschäftsführung', 'Management'),
-    subject: b('Rechnung bitte heute noch überweisen', 'Please pay this invoice today'),
+    ...common.stage.example,
     scene: b(
       'Auf einem Rechner steht eine Lösegeldforderung. Niemand kommt an Aufträge, E-Mails und Rechnungen.',
       'One computer shows a ransom note. Nobody can get to orders, emails or invoices.',
@@ -170,14 +170,6 @@ export const home = {
   },
 
   stage: {
-    heading: b('Auf der Bühne läuft der Angriff live', 'On stage, the attack runs live'),
-    mail: {
-      from: b('Von', 'From'),
-      subject: b('Betreff', 'Subject'),
-      really: b('Wirklich gesendet von', 'Actually sent from'),
-      reallyValue: b('einem fremden Server', 'an unknown server'),
-      note: b('Beispiel. Im Postfach sehen Sie nur die ersten beiden Zeilen.', 'Example. In your inbox you only see the first two lines.'),
-    },
     steps: [
       {
         title: b('Die E-Mail', 'The email'),
@@ -205,6 +197,15 @@ export const home = {
         ),
       },
     ],
+  },
+
+  next: {
+    heading: b('Als Nächstes auf Tour', 'Next on tour'),
+    text: b(
+      'Fünf Städte, Gäste aus vielen Branchen. Für Kunden und Vertriebspartner von Sharp.',
+      'Five cities, guests from many industries. For customers and sales partners of Sharp.',
+    ),
+    link: b('Beitrag zur Tour lesen', 'Read about the tour'),
   },
 
   past: {
@@ -236,6 +237,14 @@ export const home = {
         href: LINKS.dresden2024,
       },
     ],
+  },
+
+  quote: {
+    text: b('„Besonders eindrucksvoll: die LIVE Simulation eines Hackerangriffs …“', '“Particularly impressive: the live simulation of a hacker attack …”'),
+    by: b(
+      `Götz Bittner, BVMW Berlin, im [Bericht über den Abend im Mai 2026](${LINKS.berlin2026})`,
+      `Götz Bittner, BVMW Berlin, in the [report on the evening in May 2026](${LINKS.berlin2026}) (translated)`,
+    ),
   },
 
   tryIt: {

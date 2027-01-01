@@ -884,6 +884,139 @@ main:focus {
   width: 104px;
 }
 
+.h2 + .dates {
+  margin-top: 28px;
+}
+.dates + .note {
+  margin-top: 16px;
+}
+.quote blockquote {
+  margin: 0;
+}
+.quote .h2 {
+  font-size: clamp(27px, 2.8vw, 36px);
+  line-height: 1.18;
+}
+.quote figcaption {
+  margin-top: 18px;
+}
+.quote a {
+  padding: 13px 0; /* easier to hit, without moving the text */
+}
+
+/* ---------------------------------------------------------------- the tour: one tick per day, one block per stop */
+.next-tour {
+  margin-bottom: 84px;
+}
+.next-tour .h3 {
+  margin-top: 18px;
+}
+.tour-hero .digits {
+  font-size: min(23.4vw, 300px, max(150px, calc(62vh - 179px)));
+}
+.tour-line {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  margin: 36px 0 30px;
+}
+.tour-line::before {
+  content: '';
+  grid-row: 1;
+  grid-column: 1 / -1;
+  height: 12px;
+  border-right: 1px solid var(--muted);
+  background: repeating-linear-gradient(to right, var(--muted) 0 1px, transparent 1px calc(100% / var(--days)));
+}
+.tour-line li {
+  grid-row: 1;
+  grid-column: var(--day) / span 2;
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+.tour-line li::before {
+  content: '';
+  height: 18px;
+  margin-bottom: 14px;
+  background: var(--fg);
+}
+.tone-light .tour-line li::before {
+  background: var(--red);
+}
+.tour-line li:last-child {
+  align-items: flex-end;
+}
+.tour-line li:last-child::before {
+  align-self: stretch;
+}
+.tour-line strong {
+  font-size: clamp(17px, 1.6vw, 20px);
+  font-weight: 700;
+}
+.tour-line span {
+  color: var(--muted);
+  font-size: clamp(15px, 1.35vw, 17px);
+}
+.wide-line .tour-line span {
+  display: none;
+}
+.wide-first {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.stops {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 18px;
+  text-align: left;
+}
+.stops tr {
+  border-bottom: 1px solid var(--rule);
+}
+.stops th,
+.stops td {
+  padding: 13px 16px 13px 0;
+}
+.stops thead th {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+.stops tbody th {
+  font-weight: 700;
+}
+.dates-and-seat {
+  margin-top: 52px;
+}
+@media (max-width: 1099px) {
+  .tour-line {
+    display: block;
+    max-width: 560px;
+    margin: 22px 0 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tour-line::before,
+  .tour-line li::before,
+  .wide-line {
+    display: none;
+  }
+  .tour-line li,
+  .tour-line li:last-child {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .tour-line span {
+    color: inherit;
+    font-size: 17px;
+  }
+  .dates-and-seat {
+    margin-top: 32px;
+  }
+}
+
 /* ---------------------------------------------------------------- talk */
 .talk-hero {
   padding: 22px 0 76px;
@@ -1636,10 +1769,14 @@ main:focus {
 /* ---------------------------------------------------------------- medium widths */
 @media (max-width: 960px) {
   .narrow-first,
+  .wide-first,
   .talk-intro,
   .about-in,
   .legal-part {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .tour-hero .talk-intro {
+    gap: 16px;
   }
   .about-in img {
     order: -1;
@@ -1864,6 +2001,41 @@ main:focus {
   .dates li {
     grid-template-columns: minmax(0, 1fr);
   }
+  .next-tour {
+    margin-bottom: 50px;
+  }
+  .stops tbody,
+  .stops tr,
+  .stops tbody th,
+  .stops td {
+    display: block;
+  }
+  .stops thead {
+    display: none;
+  }
+  .stops tbody {
+    border-top: 1px solid var(--rule);
+  }
+  .stops tr {
+    padding: 14px 0;
+  }
+  .stops tbody th {
+    padding: 0;
+    font-size: 20px;
+  }
+  .stops td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 2px 0 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .stops td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 400;
+  }
   .try li {
     grid-template-columns: 102px minmax(0, 1fr);
     gap: 4px 16px;
@@ -1885,6 +2057,9 @@ main:focus {
   }
   .talk-hero .digits {
     font-size: calc(34.9 * var(--u));
+  }
+  .tour-hero .digits {
+    font-size: calc(23 * var(--u));
   }
   .talk-intro {
     margin-top: 34px;

@@ -3,8 +3,11 @@ import small from '../assets/werner-560.webp';
 import large from '../assets/werner-860.webp';
 import fox from '../assets/spiel-fuchsjagd.webp';
 import Contact from '../components/Contact.jsx';
-import { ArrowLink, Button, H2, Lead, Section, T, useSite } from '../components/ui.jsx';
+import ForgedMail from '../components/ForgedMail.jsx';
+import TourLine from '../components/TourLine.jsx';
+import { ArrowLink, Button, H2, Lead, Section, T, useOver, useSite } from '../components/ui.jsx';
 import { home } from '../content/home.js';
+import { tour } from '../content/tour.js';
 import { pick } from '../i18n.js';
 import { GAMES } from '../site.js';
 
@@ -174,28 +177,6 @@ function Weekend({ t, clock }) {
   );
 }
 
-function ForgedMail({ t, clock }) {
-  return (
-    <figure className="mail">
-      <dl>
-        <div>
-          <dt><T>{t.from}</T></dt>
-          <dd>{clock.sender}</dd>
-        </div>
-        <div>
-          <dt><T>{t.subject}</T></dt>
-          <dd>{clock.subject}</dd>
-        </div>
-        <div className="mail-truth">
-          <dt><T>{t.really}</T></dt>
-          <dd><T>{t.reallyValue}</T></dd>
-        </div>
-      </dl>
-      <figcaption>{t.note}</figcaption>
-    </figure>
-  );
-}
-
 function OnStage({ t, clock }) {
   const { c, to } = useSite();
   return (
@@ -204,8 +185,8 @@ function OnStage({ t, clock }) {
       <Weekend t={t} clock={clock} />
       <div className="columns after-weekend">
         <div>
-          <H2>{t.stage.heading}</H2>
-          <ForgedMail t={t.stage.mail} clock={clock} />
+          <H2>{c.stage.heading}</H2>
+          <ForgedMail sender={clock.sender} subject={clock.subject} />
         </div>
         <div>
           <ol className="rows">
@@ -225,23 +206,47 @@ function OnStage({ t, clock }) {
   );
 }
 
+function NextTour({ t }) {
+  const { lang, to } = useSite();
+  const next = pick(tour, lang);
+  if (useOver(next.over)) return null;
+  return (
+    <div className="next-tour">
+      <H2>{t.heading}</H2>
+      <h3 className="h3">{next.name}</h3>
+      <p className="muted"><T>{t.text}</T></p>
+      <TourLine tour={next} />
+      <ArrowLink href={to('tour')}>{t.link}</ArrowLink>
+    </div>
+  );
+}
+
 function Appearances({ t }) {
   return (
     <Section id="auftritte">
-      <div className="columns narrow-first">
+      <NextTour t={t.next} />
+      <div className="columns">
         <div>
           <H2>{t.past.heading}</H2>
-          <Lead>{t.past.text}</Lead>
+          <ul className="dates">
+            {t.past.events.map((event) => (
+              <li key={event.href}>
+                <span className="muted">{event.date}</span>
+                <strong>{event.city}</strong>
+                <T>{`[${event.event}](${event.href})`}</T>
+              </li>
+            ))}
+          </ul>
+          <p className="muted note"><T>{t.past.text}</T></p>
         </div>
-        <ul className="dates">
-          {t.past.events.map((event) => (
-            <li key={event.href}>
-              <span className="muted">{event.date}</span>
-              <strong>{event.city}</strong>
-              <T>{`[${event.event}](${event.href})`}</T>
-            </li>
-          ))}
-        </ul>
+        <figure className="quote">
+          <blockquote>
+            <p className="h2 smaller"><T>{t.quote.text}</T></p>
+          </blockquote>
+          <figcaption className="muted">
+            <T>{t.quote.by}</T>
+          </figcaption>
+        </figure>
       </div>
     </Section>
   );

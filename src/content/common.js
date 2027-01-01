@@ -13,6 +13,7 @@ export const common = {
     resources: b('Ressourcen', 'Resources'),
     about: b('Über mich', 'About me'),
     guests: b('Sie waren dabei?', 'Were you there?'),
+    tour: b('Sharp Innovation Tour 2027', 'Sharp Innovation Tour 2027'),
     imprint: b('Impressum', 'Legal notice'),
     privacy: b('Datenschutz', 'Privacy'),
   },
@@ -27,6 +28,21 @@ export const common = {
     'Werner Francis Reineke im dunkelblauen Hemd, lächelnd',
     'Werner Francis Reineke in a dark blue shirt, smiling',
   ),
+
+  stage: {
+    heading: b('Auf der Bühne läuft der Angriff live', 'On stage, the attack runs live'),
+    mail: {
+      from: b('Von', 'From'),
+      subject: b('Betreff', 'Subject'),
+      really: b('Wirklich gesendet von', 'Actually sent from'),
+      reallyValue: b('einem fremden Server', 'an unknown server'),
+      note: b('Beispiel. Im Postfach sehen Sie nur die ersten beiden Zeilen.', 'Example. In your inbox you only see the first two lines.'),
+    },
+    example: {
+      sender: b('Geschäftsführung', 'Management'),
+      subject: b('Rechnung bitte heute noch überweisen', 'Please pay this invoice today'),
+    },
+  },
 
   // buttons and links used in several places
   book: b('15 Minuten buchen', 'Book 15 minutes'),

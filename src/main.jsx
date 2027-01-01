@@ -10,6 +10,7 @@ const pages = {
   resources: () => import('./pages/Resources.jsx'),
   guests: () => import('./pages/Guests.jsx'),
   about: () => import('./pages/About.jsx'),
+  tour: () => import('./pages/Tour.jsx'),
   imprint: legal,
   privacy: legal,
   notFound: () => import('./pages/NotFound.jsx'),

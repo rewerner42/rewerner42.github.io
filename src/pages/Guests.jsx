@@ -172,6 +172,7 @@ export default function Guests() {
           <div>
             <H2>{t.help.heading}</H2>
             <Lead>{t.help.text}</Lead>
+            <p className="strong-note"><T>{t.help.sharp}</T></p>
             <div className="actions">
               <Button href={links.book}>{c.book}</Button>
             </div>
