@@ -1,59 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-  xmlns:xhtml="http://www.w3.org/1999/xhtml"
-  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://wernerfrancisreineke.com/</loc>
-    <lastmod>2026-05-05</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2027-01-01</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/" />
     <image:image>
       <image:loc>https://wernerfrancisreineke.com/werner-francis-reineke.jpg</image:loc>
-      <image:title>Werner Francis Reineke</image:title>
-      <image:caption>Portrait von Werner Francis Reineke</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://wernerfrancisreineke.com/en/</loc>
-    <lastmod>2026-05-05</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/" />
     <image:image>
       <image:loc>https://wernerfrancisreineke.com/werner-francis-reineke.jpg</image:loc>
-      <image:title>Werner Francis Reineke</image:title>
-      <image:caption>Portrait of Werner Francis Reineke</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://wernerfrancisreineke.com/asteroids/</loc>
-    <lastmod>2026-12-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <loc>https://wernerfrancisreineke.com/vortrag/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/vortrag/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/talk/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/vortrag/" />
   </url>
   <url>
-    <loc>https://wernerfrancisreineke.com/invade/</loc>
-    <lastmod>2026-12-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <loc>https://wernerfrancisreineke.com/en/talk/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/vortrag/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/talk/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/vortrag/" />
   </url>
   <url>
-    <loc>https://wernerfrancisreineke.com/pong/</loc>
-    <lastmod>2026-12-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <loc>https://wernerfrancisreineke.com/ressourcen/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/ressourcen/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/resources/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/ressourcen/" />
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/en/resources/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/ressourcen/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/resources/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/ressourcen/" />
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/dabei/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/dabei/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/guests/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/dabei/" />
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/en/guests/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/dabei/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/guests/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/dabei/" />
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/ueber-mich/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/ueber-mich/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/ueber-mich/" />
+    <image:image>
+      <image:loc>https://wernerfrancisreineke.com/werner-francis-reineke.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/en/about/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/ueber-mich/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/ueber-mich/" />
+    <image:image>
+      <image:loc>https://wernerfrancisreineke.com/werner-francis-reineke.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/sharp-innovation-tour-2027/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/sharp-innovation-tour-2027/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/sharp-innovation-tour-2027/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/sharp-innovation-tour-2027/" />
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/en/sharp-innovation-tour-2027/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wernerfrancisreineke.com/sharp-innovation-tour-2027/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wernerfrancisreineke.com/en/sharp-innovation-tour-2027/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wernerfrancisreineke.com/sharp-innovation-tour-2027/" />
   </url>
   <url>
     <loc>https://wernerfrancisreineke.com/foxman/</loc>
     <lastmod>2026-12-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/invade/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/steinschlag/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://wernerfrancisreineke.com/ballwechsel/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
 </urlset>
