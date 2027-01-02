@@ -76,7 +76,7 @@ export const Plus = () => (
   </svg>
 );
 
-/** A band across the page: "light" is white, "grey", "black" and "red" are what they say. */
+/** A band across the page: "light" is white, "grey", "red" and "dark-red" are what they say. */
 export function Section({ tone = 'light', id, className = '', children }) {
   return (
     <section id={id} className={`sec tone-${tone} ${className}`.trim()}>

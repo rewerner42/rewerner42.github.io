@@ -2,6 +2,7 @@
 
 /*
   White page, black type in one very heavy wide face. Red is for the audience's line in the headline, for buttons and for emergencies.
+  The tour stands on a darker red of the same hue, so that the emergency block stays the loudest one.
   Breakpoints: 1250 and 1060 tighten the menu, 1099 turns the tour line into a list, 999 stacks the top of the home page,
   900 is the phone layout with the menu button, 760 folds the long lists, 600 makes buttons as wide as the text.
 */
@@ -9,6 +10,7 @@
   --ink: #0f1216;
   --red: #dc0d23;
   --red-text: #c20a1e; /* small red text on white or grey */
+  --red-dark: #8a0512;
   --fg: var(--ink);
   --muted: #555a61;
   --rule: #d9dadc;
@@ -20,11 +22,11 @@
   --back: #f2f2f3;
   --rule: #cfd1d4;
 }
-.tone-black {
-  --back: var(--ink);
-  --fg: #f2f0ec;
-  --muted: #a9afb8;
-  --rule: #3a424d;
+.tone-dark-red {
+  --back: var(--red-dark);
+  --fg: #fff;
+  --muted: rgb(255 255 255 / 0.8);
+  --rule: rgb(255 255 255 / 0.3);
 }
 .tone-red {
   --back: var(--red);
