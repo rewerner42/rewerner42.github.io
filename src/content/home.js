@@ -1,204 +1,134 @@
 import { b } from '../i18n.js';
 import { LINKS } from '../site.js';
-import { common } from './common.js';
 
-/**
- * Nine Mondays. `time` is when the attack gets noticed; the clock, the axis and the weekend bar are drawn from it.
- * All examples are invented, and the page says so.
- */
-export const clocks = [
+const locked = (de, en) =>
+  b(`Hacker haben die Daten gesperrt und verlangen Geld. ${de}`, `Hackers have locked the data and are demanding money. ${en}`);
+
+/** What a Monday morning after an attack looks like in nine kinds of companies. All examples are invented, and the page says so. */
+const industries = [
   {
-    time: '7:00',
     name: b('Ihr Unternehmen', 'Your company'),
     at: b('in Ihrem Unternehmen', 'at your company'),
-    ...common.stage.example,
-    scene: b(
-      'Auf einem Rechner steht eine Lösegeldforderung. Niemand kommt an Aufträge, E-Mails und Rechnungen.',
-      'One computer shows a ransom note. Nobody can get to orders, emails or invoices.',
-    ),
-    question: b('Wer führt Ihr Unternehmen durch diesen Tag?', 'Who leads your company through this day?'),
+    scene: locked('Niemand kommt an Aufträge, E-Mails und Rechnungen.', 'Nobody can get to orders, emails or invoices.'),
+    question: b('Wer entscheidet bei Ihnen, wenn das passiert?', 'Who decides at your company when this happens?'),
   },
   {
-    time: '4:10',
     name: b('Bäckerei', 'Bakery'),
     at: b('in der Bäckerei', 'at the bakery'),
-    sender: b('Ihr Mehllieferant', 'Your flour supplier'),
-    subject: b('Neue Bankverbindung für die Mehlrechnung', 'New bank details for the flour invoice'),
-    scene: b(
-      'Auf dem Rechner im Büro hinter der Backstube steht eine Lösegeldforderung. Die Öfen laufen. Die Bestellungen der Filialen sind weg.',
-      'The computer in the office behind the bakehouse shows a ransom note. The ovens are running. The orders from the shops are gone.',
-    ),
+    scene: locked('Die Öfen laufen, aber die Bestellungen der Filialen sind weg.', 'The ovens are running, but the orders from the shops are gone.'),
     question: b('Backen Sie nach dem Zettel von letzter Woche?', 'Do you bake from last week’s list?'),
   },
   {
-    time: '5:00',
     name: b('Spedition', 'Haulage'),
     at: b('in der Spedition', 'at the haulage company'),
-    sender: b('Ihr Stammkunde', 'Your regular customer'),
-    subject: b('Ladetermin geändert, Papiere im Anhang', 'Loading slot changed, papers attached'),
-    scene: b(
-      'Auf dem Rechner in der Disposition steht eine Lösegeldforderung. Die Lkw stehen an der Rampe. Niemand weiß, welche Palette wohin gehört.',
-      'The computer in dispatch shows a ransom note. The lorries are at the loading bay. Nobody knows which pallet goes where.',
+    scene: locked(
+      'Die Lkw stehen an der Rampe, aber niemand weiß, welche Palette wohin gehört.',
+      'The lorries are at the loading bay, but nobody knows which pallet goes where.',
     ),
     question: b('Welche Ladung fährt zuerst, wenn der Plan fehlt?', 'Which load leaves first if the plan is gone?'),
   },
   {
-    time: '6:00',
     name: b('Maschinenbau', 'Engineering'),
     at: b('im Maschinenbau', 'at the engineering firm'),
-    sender: b('Ihr größter Kunde', 'Your biggest customer'),
-    subject: b('Zeichnung geändert, bitte heute freigeben', 'Drawing changed, please approve today'),
-    scene: b(
-      'Auf dem Rechner in der Konstruktion steht eine Lösegeldforderung. Die Frühschicht ist da. Zeichnungen und Aufträge lassen sich nicht öffnen.',
-      'The computer in the design office shows a ransom note. The early shift is in. Drawings and work orders will not open.',
+    scene: locked(
+      'Die Frühschicht ist da, aber Zeichnungen und Aufträge lassen sich nicht öffnen.',
+      'The early shift is in, but drawings and work orders will not open.',
     ),
     question: b('Schicken Sie die Frühschicht nach Hause?', 'Do you send the early shift home?'),
   },
   {
-    time: '6:45',
     name: b('Handwerk', 'Trades'),
     at: b('im Handwerk', 'at the trades business'),
-    sender: b('Ihr Baustoffhändler', 'Your building supplier'),
-    subject: b('Material verspätet, neuer Termin im Anhang', 'Material delayed, new date attached'),
-    scene: b(
-      'Auf dem Rechner im Büro neben der Werkstatt steht eine Lösegeldforderung. Die Teams sitzen im Wagen. Auf dem Tablet steht keine Adresse.',
-      'The computer in the office next to the workshop shows a ransom note. The crews are in their vans. The tablet shows no address.',
-    ),
+    scene: locked('Die Teams sitzen im Wagen, aber auf dem Tablet steht keine Adresse.', 'The crews are in their vans, but the tablet shows no address.'),
     question: b('Wer erreicht die Kunden von heute, wenn die Nummern weg sind?', 'Who reaches today’s customers if the numbers are gone?'),
   },
   {
-    time: '7:30',
     name: b('Arztpraxis', 'GP practice'),
     at: b('in der Arztpraxis', 'at the GP practice'),
-    sender: b('Ihr Labor', 'Your laboratory'),
-    subject: b('Laborbefund zur Durchsicht', 'Lab results for review'),
-    scene: b(
-      'Auf dem Rechner am Empfang steht eine Lösegeldforderung. Das Wartezimmer füllt sich. Termine und Akten bleiben zu.',
-      'The computer at reception shows a ransom note. The waiting room is filling up. Appointments and records stay locked.',
+    scene: locked(
+      'Das Wartezimmer füllt sich, aber Termine und Akten lassen sich nicht öffnen.',
+      'The waiting room is filling up, but appointments and records will not open.',
     ),
     question: b('Wen behandeln Sie ohne Akte?', 'Who do you treat without a record?'),
   },
   {
-    time: '8:00',
     name: b('Steuerkanzlei', 'Tax advisers'),
     at: b('in der Steuerkanzlei', 'at the tax firm'),
-    sender: b('Finanzamt', 'Tax office'),
-    subject: b('Bescheid im Anhang, bitte Frist beachten', 'Assessment attached, please note the deadline'),
-    scene: b(
-      'Auf dem Rechner im Sekretariat steht eine Lösegeldforderung. Heute läuft eine Frist ab. Die Daten der Mandanten sind verschlüsselt.',
-      'The computer in the front office shows a ransom note. A deadline runs out today. The client files are encrypted.',
+    scene: locked(
+      'Heute läuft eine Frist ab, aber niemand kommt an die Daten der Mandanten.',
+      'A deadline runs out today, but nobody can get to the client files.',
     ),
     question: b('Wann erfahren es Ihre Mandanten?', 'When do your clients find out?'),
   },
   {
-    time: '8:15',
-    name: b('Systemhaus', 'IT provider'),
-    at: b('im Systemhaus', 'at the IT provider'),
-    sender: b('Ihr Anbieter für Fernwartung', 'Your remote support vendor'),
-    subject: b('Ihr Zugang läuft heute ab', 'Your access expires today'),
-    scene: b(
-      'Auf dem Rechner im Kundendienst steht eine Lösegeldforderung. Das Telefon klingelt. Drei Kunden melden dasselbe Problem.',
-      'The computer on the support desk shows a ransom note. The phone rings. Three customers report the same problem.',
-    ),
-    question: b('Kappen Sie die Verbindung zu allen Kunden?', 'Do you cut the connection to every customer?'),
+    name: b('IT-Firma', 'IT provider'),
+    at: b('in der IT-Firma', 'at the IT provider'),
+    scene: locked('Das Telefon klingelt, und drei Kunden melden dasselbe Problem.', 'The phone rings, and three customers report the same problem.'),
+    question: b('Trennen Sie die Verbindung zu allen Kunden?', 'Do you cut the connection to every customer?'),
   },
   {
-    time: '9:00',
     name: b('Einzelhandel', 'Retail'),
     at: b('im Einzelhandel', 'at the shop'),
-    sender: b('Ihr Kassenanbieter', 'Your till supplier'),
-    subject: b('Ihre Kassenlizenz läuft heute ab', 'Your till licence expires today'),
-    scene: b(
-      'Auf dem Rechner im Büro der Filiale steht eine Lösegeldforderung. Die Tür ist auf. Die Kassen bleiben zu.',
-      'The computer in the back office of the shop shows a ransom note. The doors are open. The tills are not.',
-    ),
+    scene: locked('Die Ladentür ist auf, aber die Kassen gehen nicht.', 'The doors are open, but the tills do not work.'),
     question: b('Verkaufen Sie mit Stift und Papier weiter?', 'Do you keep selling with pen and paper?'),
   },
 ];
 
 export const home = {
-  clocks,
-  thereLink: b('Sie waren dabei? Weiter', 'Were you there? Continue'),
-
-  picker: {
-    heading: b('Wann fällt es bei Ihnen auf?', 'When would you notice?'),
+  hero: {
+    first: [b('Ich', 'I'), b('hacke.', 'hack.')],
+    second: b('Sie schauen zu.', 'You watch.'),
+    role: b(
+      'Redner und Geschäftsführer der IT-Sicherheitsfirma Reineke Technik',
+      'Speaker and Managing Director of the IT security company Reineke Technik',
+    ),
+    roleShort: b('Geschäftsführer einer IT-Sicherheitsfirma', 'Managing Director of an IT security company'),
+    heading: b('Ein Vortrag für Ihre Veranstaltung', 'A talk for your event'),
     text: b(
-      `Laut BSI trifft es nicht bestimmte Branchen oder Größen. Angegriffen wird, wo es am einfachsten geht. [BSI-Lagebericht 2026, Seite 76](${LINKS.bsiReport})`,
-      `According to the BSI, Germany’s cyber security office, attacks do not target particular industries or sizes. They hit wherever it is easiest. [BSI report 2026, page 76 (German)](${LINKS.bsiReport})`,
+      'Ich breche live in einen Computer ein, immer nur in meinen eigenen. Danach zeige ich, was Unternehmen davor schützt.',
+      'I break into a computer, live, and only ever my own. Then I show what protects companies from it.',
     ),
-    hint: b(
-      'Wählen Sie Ihre Branche, dann stellt sich die Uhr um. Die Beispiele sind erfunden.',
-      'Pick your industry and the clock changes. The examples are invented.',
+    talkLink: b('Was im Vortrag passiert', 'What happens in the talk'),
+    guestsLink: b('Vortrag gesehen? Zur Checkliste', 'Seen the talk? Get the checklist'),
+    facts: b(
+      '45 Minuten, ohne IT-Vorwissen, auf Deutsch oder Englisch. Fester Preis auf Anfrage, mit Anfahrt.',
+      '45 minutes, no IT knowledge needed, in German or English. Fixed price on request, including travel.',
     ),
   },
 
-  firstMinute: {
-    heading: b('Was in der ersten Minute hilft', 'What helps in the first minute'),
-    steps: [
-      {
-        title: b('Netzwerkkabel ziehen, WLAN aus', 'Pull the network cable, wifi off'),
-        text: b('Damit sich der Angriff nicht auf weitere Rechner ausbreitet.', 'So the attack cannot spread to other computers.'),
-      },
-      {
-        title: b('Rechner anlassen', 'Leave the computer on'),
-        text: b(
-          'Beim Ausschalten können Spuren verloren gehen, die man für die Aufklärung braucht.',
-          'Switching it off can destroy traces the investigation needs.',
-        ),
-      },
-      {
-        title: b('Hilfe rufen', 'Call for help'),
-        text: b(
-          'Die Nummer muss vorher feststehen, auch für nachts und das Wochenende.',
-          'The number has to be settled beforehand, for nights and weekends too.',
-        ),
-      },
-    ],
-    source: b(`[Erste Hilfe des BSI, Seite 5](${LINKS.bsiFirstAid})`, `[BSI first aid guide, page 5 (German)](${LINKS.bsiFirstAid})`),
-    then: b('Und dann müssen Sie entscheiden:', 'And then you have to decide:'),
-  },
+  proof: b(
+    'Zuletzt beim Unternehmerverband BVMW in Berlin, bei GARANTIUM in Paderborn und beim Bayerischen Müllerbund in Volkach. [Berichte lesen](#berichte)',
+    'Recently at the business association BVMW in Berlin, at GARANTIUM in Paderborn and at the Bavarian millers’ association in Volkach. [Read the reports](#berichte)',
+  ),
 
-  weekend: {
-    heading: b('Angefangen hat es am Freitag', 'It started on Friday'),
-    click: b('14:40 Uhr', '2:40 pm'),
-    clickText: b('ein Klick', 'one click'),
-    seenText: b('Sie merken es', 'you notice'),
-    hours: b('Stunden', 'hours'),
-    alone: b('allein in Ihrem Netz', 'alone in your network'),
-    days: [b('Freitag', 'Friday'), b('Samstag', 'Saturday'), b('Sonntag', 'Sunday'), b('Montag', 'Monday')],
-    daysShort: [b('Fr', 'Fri'), b('Samstag', 'Saturday'), b('Sonntag', 'Sunday'), b('Mo', 'Mon')],
-  },
-
-  stage: {
-    steps: [
+  occasions: {
+    heading: b('Für Ihre Veranstaltung', 'For your event'),
+    list: [
       {
-        title: b('Die E-Mail', 'The email'),
-        text: b('Der Absender sieht vertraut aus. Er ist gefälscht.', 'The sender looks familiar. It is forged.'),
-      },
-      {
-        title: b('Der Einbruch', 'The break-in'),
+        title: b('Kundentag', 'Customer event'),
         text: b(
-          'Ein veralteter Windows-Rechner genügt. Ich übernehme ihn vor Publikum, in meinem eigenen Testnetz.',
-          'One outdated Windows computer is enough. I take it over in front of the audience, in my own test network.',
+          'Banken, Versicherer und Technikhäuser laden ihre Kunden ein. Das Thema geht alle an, egal aus welcher Branche.',
+          'Banks, insurers and technology companies invite their customers. The topic concerns everyone, whatever their industry.',
         ),
       },
       {
-        title: b('Das Netz', 'The network'),
+        title: b('Verbandstagung', 'Trade conference'),
         text: b(
-          'Drucker, Scanner, Telefonanlage: Was am Netz hängt, kann zum Einstieg werden.',
-          'Printers, scanners, the phone system: anything connected can become a way in.',
+          'Alle im Saal kennen denselben Alltag. Die Beispiele suche ich passend zu Ihrer Branche aus.',
+          'Everyone in the room shares the same daily work. I pick examples that fit your industry.',
         ),
       },
       {
-        title: b('Ihr Schutz', 'Your protection'),
+        title: b('Unternehmerabend', 'Business evening'),
         text: b(
-          'Danach zeige ich, was Angreifer aufhält. Ihre Gäste können fragen und mitmachen.',
-          'Then I show what stops attackers. Your guests can ask questions and join in.',
+          'Für Kammern, Wirtschaftsförderung und Unternehmerverbände. Der Vortrag passt gut neben andere Redner.',
+          'For chambers of commerce, development agencies and business associations. The talk works well next to other speakers.',
         ),
       },
     ],
   },
 
+  // The tour block keeps the wording it had from the start.
   next: {
     heading: b('Als Nächstes auf Tour', 'Next on tour'),
     text: b(
@@ -247,17 +177,22 @@ export const home = {
     ),
   },
 
-  tryIt: {
-    heading: b('Testen Sie sich selbst', 'Try it yourself'),
-    text: b(
-      'Prüfungen, Übungen und Spiele, alles kostenlos. Für den Anfang reichen zwei Minuten.',
-      'Checks, exercises and games, all free. Two minutes are enough to start.',
+  industries: {
+    heading: b('Was ein Hackerangriff bei Ihnen bedeutet', 'What a cyber attack would mean for you'),
+    text: b('Wählen Sie Ihre Branche, dann sehen Sie ein erfundenes Beispiel.', 'Pick your industry to see an invented example.'),
+    label: b('Branche wählen', 'Pick an industry'),
+    monday: b('Montagmorgen', 'Monday morning'),
+    list: industries,
+    source: b(
+      `Hacker suchen sich keine bestimmte Branche oder Größe aus. Sie greifen an, wo es am einfachsten geht, sagt das Bundesamt für Sicherheit in der Informationstechnik (BSI). [BSI-Lagebericht 2026, Seite 76](${LINKS.bsiReport})`,
+      `Hackers do not pick a particular industry or size. They attack wherever it is easiest, says the BSI, Germany’s cyber security office. [BSI report 2026, page 76 (German)](${LINKS.bsiReport})`,
     ),
-    domain: b('Kann jemand E-Mails in Ihrem Namen verschicken?', 'Can someone send emails in your name?'),
-    quiz: b('Erkennen Sie die gefälschte E-Mail?', 'Can you spot the forged email?'),
-    quizLink: b('Phishing-Test starten', 'Start the phishing test'),
-    breakLabel: b('Pause', 'Break'),
-    game: b('Der Fuchs frisst Datenbits und flieht vor Viren.', 'The fox eats data bits and runs from viruses.'),
-    gameLink: b('Fuchsjagd spielen', 'Play Fuchsjagd'),
   },
+
+  tests: {
+    heading: b('Wie gut sind Sie vor Hackern geschützt?', 'How well are you protected against hackers?'),
+    text: b('Drei kostenlose Tests. Der erste dauert nur zwei Minuten.', 'Three free tests. The first one takes only two minutes.'),
+  },
+
+  guests: b('Sie haben meinen Vortrag gesehen?', 'Have you seen my talk?'),
 };

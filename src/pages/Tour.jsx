@@ -1,109 +1,99 @@
 import ForgedMail from '../components/ForgedMail.jsx';
-import TourLine from '../components/TourLine.jsx';
-import { ArrowLink, Button, H2, Lead, Section, T, useOver, useSite } from '../components/ui.jsx';
-import { talk } from '../content/talk.js';
+import { ArrowLink, Button, H2, Lead, PageTop, Section, T, useOver, useSite } from '../components/ui.jsx';
 import { tour } from '../content/tour.js';
 import { pick } from '../i18n.js';
 
 function Dates({ t }) {
-  const over = useOver(t.over);
   return (
-    <Section tone="light" id="termine">
-      <H2>{t.dates.heading}</H2>
-      <div className="wide-line" aria-hidden="true">
-        <TourLine tour={t} />
-      </div>
-      <div className="columns wide-first dates-and-seat">
-        <table className="stops">
-          <thead>
-            <tr>
-              <th scope="col">{t.dates.city}</th>
-              <th scope="col">{t.dates.customers}</th>
-              <th scope="col">{t.dates.partners}</th>
+    <>
+      <h2>{t.dates.heading}</h2>
+      <table className="stops">
+        <thead>
+          <tr>
+            <th scope="col">{t.dates.city}</th>
+            <th scope="col">{t.dates.customers}</th>
+            <th scope="col">{t.dates.partners}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.stops.map((stop) => (
+            <tr key={stop.day}>
+              <th scope="row">{stop.city}</th>
+              <td>
+                <T>{stop.customers}</T>
+              </td>
+              <td>
+                <T>{stop.partners}</T>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {t.stops.map((stop) => (
-              <tr key={stop.day}>
-                <th scope="row">{stop.city}</th>
-                <td data-label={t.dates.customers}>{stop.customers}</td>
-                <td data-label={t.dates.partners}>{stop.partners}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!over && (
-          <div>
-            <H2 className="smaller">{t.seat.heading}</H2>
-            <Lead>{t.seat.text}</Lead>
-          </div>
-        )}
-      </div>
-    </Section>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 }
 
+/** The post about the tour. Once the last stop is over, nobody is asked to get a seat any more. */
 export default function Tour() {
   const { c, lang, links, to } = useSite();
   const t = pick(tour, lang);
-  const shown = pick(talk, lang).program.parts.filter((part) => part.live);
+  const over = useOver(t.over);
   return (
     <>
-      <section className="talk-hero tour-hero tone-dark">
-        <div className="wrap">
-          <div className="digits red-digits" aria-hidden="true">
-            {t.digits}
+      <PageTop title={t.title} long lead={t.lead} aside={<Dates t={t} />}>
+        <p className="muted small published">
+          <time dateTime={t.published}>
+            <T>{t.publishedText}</T>
+          </time>
+        </p>
+        {!over && (
+          <div className="actions">
+            <Button href="#platz">{t.seat.heading}</Button>
           </div>
-          <div className="talk-intro">
-            <h1 className="h1">
-              <T>{t.title}</T>
-            </h1>
-            <div>
-              <Lead className="flush">{t.lead}</Lead>
-              <p className="muted note">
-                <time dateTime={t.published}>
-                  <T>{t.publishedText}</T>
-                </time>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <Dates t={t} />
-      <Section>
+        )}
+      </PageTop>
+
+      {!over && (
+        <Section id="platz">
+          <H2>{t.seat.heading}</H2>
+          <Lead>{t.seat.text}</Lead>
+        </Section>
+      )}
+
+      <Section tone={over ? 'light' : 'grey'}>
         <div className="columns">
           <div>
-            <H2>{c.stage.heading}</H2>
-            <ForgedMail {...c.stage.example} />
+            <H2>{t.stage.heading}</H2>
+            <ForgedMail t={t.stage.mail} />
           </div>
           <ol className="rows">
-            {shown.map((part) => (
+            {t.stage.parts.map((part) => (
               <li key={part.title}>
                 <h3>
                   <T>{part.title}</T>
                 </h3>
-                <p><T>{part.see}</T></p>
+                <p>
+                  <T>{part.text}</T>
+                </p>
               </li>
             ))}
           </ol>
         </div>
       </Section>
-      <Section tone="panel">
-        <div className="columns">
-          <H2 className="smaller">{t.audience.heading}</H2>
-          <div>
-            <Lead className="flush">{t.audience.text}</Lead>
-            <Lead>{t.audience.source}</Lead>
-          </div>
-        </div>
+
+      <Section tone={over ? 'grey' : 'light'}>
+        <H2>{t.audience.heading}</H2>
+        <Lead>{t.audience.text}</Lead>
+        <Lead>{t.audience.source}</Lead>
       </Section>
-      <Section>
+
+      <Section tone={over ? 'light' : 'grey'}>
         <div className="columns">
           <div>
-            <H2>{c.nav.guests}</H2>
-            <Lead>{c.contact.guests}</Lead>
+            <H2>{t.guests.heading}</H2>
+            <Lead>{t.guests.text}</Lead>
             <div className="actions">
-              <ArrowLink href={to('guests')}>{c.contact.guestsLink}</ArrowLink>
+              <ArrowLink href={to('guests')}>{c.toChecklist}</ArrowLink>
             </div>
           </div>
           <div>

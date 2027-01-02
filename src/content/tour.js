@@ -1,7 +1,10 @@
 import { b } from '../i18n.js';
 import { LINKS } from '../site.js';
 
-/** Two days in every city, the first for customers, the second for sales partners. `day` counts from 19 January. */
+/**
+ * Two days in every city, the first for customers, the second for sales partners. `day` counts from 19 January.
+ * The wording of this post stays as it was first published, so it says things like "Rechner" that the other pages no longer do.
+ */
 export const tour = {
   name: 'Sharp Innovation Tour 2027',
   published: '2027-01-01',
@@ -15,7 +18,6 @@ export const tour = {
     { day: 50, city: b('München', 'Munich'), both: b('10./11. März', '10–11 March'), customers: b('10. März', '10 March'), partners: b('11. März', '11 March') },
   ],
 
-  digits: b('19.01.', '19 Jan'),
   publishedText: b('1. Januar 2027', '1 January 2027'),
   title: b('Ab 19. Januar breche ich in fünf Städten ein', 'From 19 January I am breaking into five cities'),
   lead: b(
@@ -37,6 +39,33 @@ export const tour = {
     ),
   },
 
+  stage: {
+    heading: b('Auf der Bühne läuft der Angriff live', 'On stage, the attack runs live'),
+    mail: {
+      from: b('Von', 'From'),
+      sender: b('Geschäftsführung', 'Management'),
+      subject: b('Betreff', 'Subject'),
+      subjectLine: b('Rechnung bitte heute noch überweisen', 'Please pay this invoice today'),
+      really: b('Wirklich gesendet von', 'Actually sent from'),
+      reallyValue: b('einem fremden Server', 'an unknown server'),
+      note: b('Beispiel. Im Postfach sehen Sie nur die ersten beiden Zeilen.', 'Example. In your inbox you only see the first two lines.'),
+    },
+    parts: [
+      {
+        title: b('Die gefälschte E-Mail', 'The forged email'),
+        text: b('Eine Nachricht von jemandem, den alle kennen. Abgeschickt habe ich sie.', 'A message from someone everybody knows. I was the one who sent it.'),
+      },
+      {
+        title: b('Der Einbruch', 'The break-in'),
+        text: b('Ich übernehme vor Publikum einen Rechner. Reinkommen, umschauen, Geld machen.', 'I take over a computer in front of the audience. Get in, look around, make money.'),
+      },
+      {
+        title: b('Das Passwort', 'The password'),
+        text: b('Zum Schluss kommt ein Passwort auf den Prüfstand.', 'To finish, a password is put to the test.'),
+      },
+    ],
+  },
+
   audience: {
     heading: b('Neben Ihnen sitzt eine Steuerkanzlei, vor Ihnen ein Maschinenbauer', 'Next to you a tax adviser, in front of you an engineering firm'),
     text: b(
@@ -46,6 +75,14 @@ export const tour = {
     source: b(
       `Laut BSI trifft es nicht bestimmte Branchen oder Größen. Angegriffen wird, wo es am einfachsten geht. [BSI-Lagebericht 2026, Seite 76](${LINKS.bsiReport})`,
       `According to the BSI, Germany’s cyber security office, attacks do not target particular industries or sizes. They hit wherever it is easiest. [BSI report 2026, page 76 (German)](${LINKS.bsiReport})`,
+    ),
+  },
+
+  guests: {
+    heading: b('Sie waren dabei?', 'Were you there?'),
+    text: b(
+      'Drei Aufgaben, zwei Fragen und eine Regel: Hier steht alles zum Nachlesen und Weiterleiten.',
+      'Three jobs, two questions and one rule: it is all here to read again and pass on.',
     ),
   },
 

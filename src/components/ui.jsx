@@ -21,17 +21,18 @@ export function Link({ href, newTab = isExternal(href), children, ...rest }) {
   );
 }
 
-const TOKEN = /(\[[^\]]+\]\([^)]+\)|\n|E-Mails?|NIS-2|EU-US|Live-Hack(?:ing)?)/;
-const WHOLE = /^(E-Mails?|NIS-2|EU-US|Live-Hack(ing)?)$/;
-const TOGETHER = /\bI (?=[a-z])|(?:§|Art\.|section) \d+(?: \(\w\))*|(?:Abs|Nr|Buchst|no)\. (?=\w)|(?:Seite|page|Punkt|point) (?=\d)|\d\.? (?=(?:Minuten?|minutes?|Stunden?|hours?|Uhr|am|pm|Januar|January|Februar|February|März|March)\b)/g;
+const TOKEN = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)|\n|E-Mails?|NIS-2|EU-US|Live-Hack(?:ing)?|IT-\p{L}+|[\w-]+\.(?:de|com)\b)/u;
+const WHOLE = /^(E-Mails?|NIS-2|EU-US|Live-Hack(ing)?|IT-\p{L}+|[\w-]+\.(de|com))$/u;
+const TOGETHER = /\bI (?=[a-z])|Reineke (?=Technik)|(?:§|Art\.|section) \d+(?: \(\w\))*|(?:Abs|Nr|Buchst|no)\. (?=\w)|(?:Seite|page|Punkt|point) (?=\d)|\d\.? (?=(?:Minuten?|minutes?|Stunden?|hours?|Uhr|am|pm|Januar|January|Februar|February|März|March)\b)/g;
+const keepTogether = (text) => String(text).replace(TOGETHER, (match) => match.replaceAll(' ', '\u00a0'));
 
-/** Text from the content files: [label](address) becomes a link, line breaks stay, "E-Mail", "Art. 6", "15 Minuten" or "19. Januar" never fall apart. */
+/** Text from the content files: [label](address) becomes a link, **text** is bold, line breaks stay, "E-Mail", "Reineke Technik", "Art. 6", "15 Minuten" or "ihre-firma.de" never fall apart. */
 export function T({ children }) {
-  return String(children)
-    .replace(TOGETHER, (match) => match.replaceAll(' ', '\u00a0'))
+  return keepTogether(children)
     .split(TOKEN)
     .map((part, i) => {
       if (part === '\n') return <br key={i} />;
+      if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
       if (WHOLE.test(part)) {
         return (
           <span key={i} className="nowrap">
@@ -43,7 +44,7 @@ export function T({ children }) {
       if (link) {
         return (
           <Link key={i} href={link[2]}>
-            {link[1]}
+            <T>{link[1]}</T>
           </Link>
         );
       }
@@ -51,11 +52,22 @@ export function T({ children }) {
     });
 }
 
-export const Arrow = ({ className = 'arrow' }) => (
-  <svg className={className} aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
-    <path d="M3.5 10h12.5M11 5l5 5-5 5" />
-  </svg>
-);
+/** Text with an arrow that stays next to the last word, also when the text takes two lines. */
+export function WithArrow({ children }) {
+  const words = keepTogether(children).split(' ');
+  const last = words.pop();
+  return (
+    <>
+      <T>{words.map((word) => `${word} `).join('')}</T>
+      <span className="nowrap">
+        <T>{last}</T>
+        <svg className="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+          <path d="M3.5 10h12.5M11 5l5 5-5 5" />
+        </svg>
+      </span>
+    </>
+  );
+}
 
 export const Plus = () => (
   <svg className="plus" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22">
@@ -64,16 +76,39 @@ export const Plus = () => (
   </svg>
 );
 
-export function Section({ tone = 'dark', id, className = '', children, ...rest }) {
+/** A band across the page: "light" is white, "grey", "black" and "red" are what they say. */
+export function Section({ tone = 'light', id, className = '', children }) {
   return (
-    <section id={id} className={`sec tone-${tone} ${className}`.trim()} {...rest}>
+    <section id={id} className={`sec tone-${tone} ${className}`.trim()}>
       <div className="wrap">{children}</div>
     </section>
   );
 }
 
+/** Top of every page but the home page: a white headline, then a grey panel with the text on the left and the quickest way in on the right. */
+export function PageTop({ title, long = false, lead, aside, children }) {
+  return (
+    <section>
+      <div className="wrap">
+        <h1 className={long ? 'display title title-long' : 'display title'}>
+          <T>{title}</T>
+        </h1>
+      </div>
+      <div className="panel tone-grey">
+        <div className="wrap panel-in">
+          <div>
+            {lead && <Lead>{lead}</Lead>}
+            {children}
+          </div>
+          <div className="aside">{aside}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export const H2 = ({ children, className = '' }) => (
-  <h2 className={`h2 ${className}`.trim()}>
+  <h2 className={`display h2 ${className}`.trim()}>
     <T>{children}</T>
   </h2>
 );
@@ -94,10 +129,7 @@ export const Button = ({ children, ...rest }) => (
 
 export const ArrowLink = ({ children, ...rest }) => (
   <Link className="arrow-link" {...rest}>
-    <span>
-      <T>{children}</T>
-    </span>
-    <Arrow />
+    <WithArrow>{children}</WithArrow>
   </Link>
 );
 

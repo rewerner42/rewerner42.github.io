@@ -41,6 +41,7 @@ export const LINKS = {
   companyLinkedin: 'https://www.linkedin.com/company/reineke-technik/',
   companyInstagram: 'https://www.instagram.com/reineketechnik/',
   companyX: 'https://x.com/ReinekeTechnik',
+  video: 'https://www.baeckerwelt.de/news/video-die-hackersichere-baeckerei-interview-mit-werner-francis-reineke/',
 
   // first aid and sources
   bsiReport: 'https://www.bsi.bund.de/DE/Service-Navi/Publikationen/Lagebericht/lagebericht_node.html',

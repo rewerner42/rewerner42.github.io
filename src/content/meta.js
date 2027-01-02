@@ -14,36 +14,36 @@ export const meta = {
   },
   talk: {
     title: b(
-      'Live-Hacking-Vortrag: Angriff entdeckt! | Werner Francis Reineke',
-      'Live hacking talk: Attack detected. | Werner Francis Reineke',
+      'Vortrag über Hackerangriffe, mit Live-Hacking | Werner Francis Reineke',
+      'A talk about cyber attacks, with live hacking | Werner Francis Reineke',
     ),
     description: b(
-      'Live-Hack für Geschäftsführung, Inhaber und Führungskräfte: gefälschte E-Mail, Einbruch und Passwort auf offener Bühne. 45 Minuten, auf Deutsch oder Englisch.',
-      'A live hack for managing directors, owners and managers: forged email, break-in and password, all on stage. 45 minutes, in German or English.',
+      'Ein Vortrag für Geschäftsführung, Inhaber und Führungskräfte: Ich führe einen Hackerangriff live vor und erkläre, was davor schützt. 45 Minuten, auf Deutsch oder Englisch.',
+      'A talk for managing directors, owners and managers: I carry out a cyber attack live and explain what protects against it. 45 minutes, in German or English.',
     ),
   },
   resources: {
     title: b(
-      'Cybersicherheit: kostenlose Tests, Übungen und Spiele | Werner Francis Reineke',
-      'Cyber security: free checks, exercises and games | Werner Francis Reineke',
+      'Kostenlose Tests und Übungen gegen Hackerangriffe | Werner Francis Reineke',
+      'Free tests and exercises against cyber attacks | Werner Francis Reineke',
     ),
     description: b(
-      'Domain prüfen, Phishing erkennen, den Ernstfall üben. Kostenlose Angebote für Unternehmen, sortiert von zwei Minuten bis zu einem ganzen Abend.',
-      'Check your domain, spot phishing, rehearse the emergency. Free resources for companies, sorted from two minutes to a whole evening.',
+      'Domain prüfen, gefälschte E-Mails erkennen, den Ernstfall üben. Kostenlose Angebote für Unternehmen, sortiert von zwei Minuten bis zu einem ganzen Abend.',
+      'Check your domain, spot fake emails, rehearse the emergency. Free offers for companies, sorted from two minutes to a whole evening.',
     ),
   },
   guests: {
-    title: b('Ihre Liste für Montag | Live-Hack mit Werner Francis Reineke', 'Your list for Monday | Live hack with Werner Francis Reineke'),
+    title: b('Checkliste zum Vortrag | Werner Francis Reineke', 'Checklist from the talk | Werner Francis Reineke'),
     description: b(
-      'Für Gäste des Vortrags: drei Aufgaben für die Leitung, zwei Fragen an die IT und eine Regel für die Buchhaltung, zum Abhaken und Weiterleiten.',
-      'For guests of the talk: three jobs for management, two questions for IT and one rule for accounting, to tick off and pass on.',
+      'Sechs Punkte, die Hacker aufhalten oder den Schaden begrenzen: drei Aufgaben für die Leitung, zwei Fragen an die IT und eine Regel für die Buchhaltung.',
+      'Six points that stop hackers or limit the damage: three jobs for management, two questions for IT and one rule for accounting.',
     ),
   },
   about: {
     title: b('Über Werner Francis Reineke | Lebenslauf, Interviews und Artikel', 'About Werner Francis Reineke | Career, interviews and articles'),
     description: b(
-      'Werner Francis Reineke leitet die Reineke Technik GmbH in Salzkotten, hat in Chicago Cybersecurity studiert und zeigt auf der Bühne live, wie Angreifer vorgehen.',
-      'Werner Francis Reineke runs Reineke Technik GmbH in Salzkotten, Germany, studied cybersecurity in Chicago and shows live on stage how attackers work.',
+      'Werner Francis Reineke leitet die Reineke Technik GmbH in Salzkotten, hat in Chicago Cybersecurity studiert und zeigt auf der Bühne live, wie Hacker vorgehen.',
+      'Werner Francis Reineke runs Reineke Technik GmbH in Salzkotten, Germany, studied cybersecurity in Chicago and shows live on stage how hackers work.',
     ),
   },
   tour: {
