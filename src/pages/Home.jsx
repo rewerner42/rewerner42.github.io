@@ -102,7 +102,7 @@ function NextTour({ t }) {
 
 function Appearances({ t }) {
   return (
-    <Section tone="black" id="auftritte" className="stages">
+    <Section tone="dark-red" id="auftritte" className="stages">
       <NextTour t={t.next} />
       <div className="columns" id="berichte">
         <div>
