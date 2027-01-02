@@ -1,1 +1,0 @@
-var e=`/assets/spiel-fuchsjagd-BEpQ_H3Y.webp`;export{e as t};
