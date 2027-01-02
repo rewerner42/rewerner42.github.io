@@ -3,51 +3,74 @@ import { LINKS } from '../site.js';
 
 /** Order and parts follow the real slides. The three demonstrations run live. */
 export const talk = {
+  heading: b('Vortrag über Hackerangriffe', 'A talk about cyber attacks'),
   lead: b(
-    'Ihre Gäste sehen live, wie Angreifer vorgehen: von der gefälschten E-Mail bis zum übernommenen Rechner. Danach zeige ich, was davor schützt.',
-    'Your guests see live how attackers work, from the forged email to the computer they take over. Then I show what protects against it.',
+    'Ich führe einen Hackerangriff live vor und erkläre, was Unternehmen davor schützt. Der Vortrag heißt **„Angriff entdeckt! Was entscheiden Sie jetzt?“** und dauert 45 Minuten.',
+    'I carry out a cyber attack live and explain how companies can protect themselves. The talk is called **“Attack detected. What do you decide now?”** and takes 45 minutes.',
   ),
   invitationLink: b('Text für Ihre Einladung', 'Text for your invitation'),
+  factsHeading: b('Auf einen Blick', 'At a glance'),
   facts: [
     { title: b('45 Minuten', '45 minutes'), text: b('danach Fragen', 'then questions') },
-    { title: b('Ohne Vorwissen', 'No background needed'), text: b('für Geschäftsführung, Inhaber und Führungskräfte', 'for managing directors, owners and managers') },
-    { title: b('Drei Vorführungen', 'Three demonstrations'), text: b('alles live: E-Mail, Einbruch, Passwort', 'all live: email, break-in, password') },
+    { title: b('Ohne IT-Vorwissen', 'No IT knowledge needed'), text: b('für Geschäftsführung, Inhaber und Führungskräfte', 'for managing directors, owners and managers') },
+    { title: b('Drei Vorführungen', 'Three demonstrations'), text: b('E-Mail, Hackerangriff und Passwort', 'email, cyber attack and password') },
     { title: b('Deutsch oder Englisch', 'German or English'), text: b('ganz wie Sie es brauchen', 'whichever you need') },
+    { title: b('Fester Preis', 'Fixed price'), text: b('auf Anfrage, mit Anfahrt', 'on request, including travel') },
   ],
 
   program: {
     heading: b('Das passiert auf der Bühne', 'What happens on stage'),
-    legend: b('Rot: läuft live', 'Red: runs live'),
-    live: 'live',
+    live: b('Vorführung', 'Demo'),
     seeLabel: b('Das sehen Ihre Gäste', 'What your guests see'),
     aboutLabel: b('Darum geht es', 'What it is about'),
     parts: [
       {
         title: b('Aktuelle Fälle', 'Recent cases'),
-        see: b('Angriffe, über die gerade berichtet wird, vom Supermarkt bis zum Softwarehersteller.', 'Attacks that are in the news right now, from supermarkets to software makers.'),
+        see: b(
+          'Hackerangriffe, über die gerade berichtet wird, vom Supermarkt bis zum Softwarehersteller.',
+          'Cyber attacks that are in the news right now, from supermarkets to software makers.',
+        ),
         about: b('Warum es jedes Unternehmen treffen kann.', 'Why it can hit any company.'),
       },
       {
         live: true,
-        title: b('Die gefälschte E-Mail', 'The forged email'),
-        see: b('Eine Nachricht von jemandem, den alle kennen. Abgeschickt habe ich sie.', 'A message from someone everybody knows. I was the one who sent it.'),
-        about: b('Warum das so leicht geht und welche Einträge in Ihrer Domain davor schützen.', 'Why this is so easy, and which entries in your domain protect against it.'),
+        title: b('Die gefälschte E-Mail', 'The fake email'),
+        see: b(
+          'Eine Nachricht, die von jemandem zu kommen scheint, den alle kennen. In Wahrheit habe ich sie geschickt.',
+          'A message that seems to come from someone everybody knows. In fact, I sent it.',
+        ),
+        about: b(
+          'Warum das so leicht geht und welche Einträge in Ihrer Domain davor schützen.',
+          'Why this is so easy, and which entries in your domain protect against it.',
+        ),
       },
       {
         live: true,
-        title: b('Der Einbruch', 'The break-in'),
-        see: b('Ich übernehme vor Publikum einen Rechner. Reinkommen, umschauen, Geld machen.', 'I take over a computer in front of the audience. Get in, look around, make money.'),
-        about: b('Wie Angreifer Schritt für Schritt vorgehen und warum alte Geräte so gefährlich sind.', 'How attackers proceed step by step, and why old devices are so dangerous.'),
+        title: b('Der Hackerangriff', 'The cyber attack'),
+        see: b(
+          'Ich breche in meinen eigenen Computer ein, sehe mich darin um und zeige, wie Hacker daraus Geld machen.',
+          'I break into my own computer, look around inside and show how hackers turn that into money.',
+        ),
+        about: b(
+          'Wie Hacker Schritt für Schritt vorgehen und warum alte Geräte so gefährlich sind.',
+          'How hackers proceed step by step, and why old devices are so dangerous.',
+        ),
       },
       {
         title: b('Ihr Schutz', 'Your protection'),
-        see: b('Fünf Schritte, vom Überblick über das Wichtigste bis zur laufenden Überwachung.', 'Five steps, from an overview of what matters most to ongoing monitoring.'),
-        about: b('Womit Sie anfangen, was NIS-2 verlangt und wofür die Geschäftsführung haftet.', 'Where to start, what NIS-2 requires and what management is liable for.'),
+        see: b(
+          'Fünf Schritte, vom Überblick über das Wichtigste bis zur laufenden Überwachung.',
+          'Five steps, from an overview of what matters most to ongoing monitoring.',
+        ),
+        about: b(
+          'Womit Sie anfangen, was das Gesetz (NIS-2) verlangt und wofür die Geschäftsführung haftet.',
+          'Where to start, what the law (NIS-2) requires and what management is liable for.',
+        ),
       },
       {
         live: true,
         title: b('Das Passwort', 'The password'),
-        see: b('Zum Schluss kommt ein Passwort auf den Prüfstand.', 'To finish, a password is put to the test.'),
+        see: b('Zum Schluss teste ich ein Passwort.', 'To finish, I test a password.'),
         about: b('Was ein gutes Passwort ausmacht. Danach ist Zeit für Fragen.', 'What makes a good password. Then there is time for questions.'),
       },
     ],
@@ -78,15 +101,15 @@ export const talk = {
 
   occasions: {
     heading: b('Für welchen Anlass?', 'For which occasion?'),
-    proof: b('War schon so:', 'Done before:'),
+    proof: b('Hier habe ich schon gesprochen:', 'I have spoken here:'),
     list: [
       {
         title: b('Kundentag', 'Customer event'),
         text: b(
-          'Banken, Versicherer, IT- und Bürotechnikhäuser laden ihre Kunden ein. Die kommen aus vielen Branchen, und der Angriff geht alle an.',
-          'Banks, insurers, IT and office equipment companies invite their customers. They come from many industries, and the attack concerns them all.',
+          'Banken, Versicherer, IT- und Bürotechnikhäuser laden ihre Kunden ein. Die kommen aus vielen Branchen, und das Thema geht alle an.',
+          'Banks, insurers, IT and office equipment companies invite their customers. They come from many industries, and the topic concerns them all.',
         ),
-        before: b('Paderborn 2025 bei GARANTIUM', 'Paderborn 2025 at GARANTIUM'),
+        before: b(`[Paderborn 2025, bei GARANTIUM](${LINKS.paderborn2025})`, `[Paderborn 2025, at GARANTIUM](${LINKS.paderborn2025})`),
       },
       {
         title: b('Verbandstagung', 'Trade conference'),
@@ -94,15 +117,21 @@ export const talk = {
           'Alle im Saal kennen denselben Alltag. Die Beispiele suche ich passend zu Ihrer Branche aus.',
           'Everyone in the room shares the same daily work. I pick examples that fit your industry.',
         ),
-        before: b('Volkach 2025 bei den Müllern, Dresden 2024 bei der Backbranche', 'Volkach 2025 with the millers, Dresden 2024 with the baking industry'),
+        before: b(
+          `[Volkach 2025, beim Bayerischen Müllerbund](${LINKS.volkach2025}) und [Dresden 2024, bei der Backbranche](${LINKS.dresden2024})`,
+          `[Volkach 2025, Bavarian millers’ association](${LINKS.volkach2025}) and [Dresden 2024, baking industry](${LINKS.dresden2024})`,
+        ),
       },
       {
         title: b('Unternehmerabend', 'Business evening'),
         text: b(
-          'Kammern, Wirtschaftsförderung, Unternehmerverbände. Der Live-Hack passt gut neben andere Redner, in Berlin war es ein Experte des Landeskriminalamts.',
-          'Chambers of commerce, development agencies, business associations. The live hack works well next to other speakers. In Berlin it was an expert from the state criminal police.',
+          'Für Kammern, Wirtschaftsförderung und Unternehmerverbände. Der Vortrag passt gut neben andere Redner, in Berlin war es ein Experte des Landeskriminalamts.',
+          'For chambers of commerce, development agencies and business associations. The talk works well next to other speakers. In Berlin it was an expert from the state criminal police.',
         ),
-        before: b('Berlin 2026 mit dem BVMW, zu Gast bei Sharp', 'Berlin 2026 with the BVMW, hosted by Sharp'),
+        before: b(
+          `[Berlin 2026, beim BVMW, zu Gast bei Sharp](${LINKS.berlin2026})`,
+          `[Berlin 2026, at the BVMW, hosted by Sharp](${LINKS.berlin2026})`,
+        ),
       },
     ],
   },
@@ -113,8 +142,8 @@ export const talk = {
       {
         q: b('Kann dabei etwas passieren?', 'Can anything go wrong?'),
         a: b(
-          'Beim Einbruch greife ich nur meine eigenen Geräte an, in einem eigenen Netz. Ihre Technik bleibt außen vor.',
-          'For the break-in I only attack my own devices, on my own network. Your equipment is left alone.',
+          'Ich breche nur in meine eigenen Geräte ein, in einem eigenen Netz. Ihre Technik bleibt außen vor.',
+          'I only break into my own devices, on my own network. Your equipment is left alone.',
         ),
       },
       {
@@ -124,8 +153,8 @@ export const talk = {
       {
         q: b('Zählt der Vortrag als NIS-2-Schulung?', 'Does the talk count as NIS-2 training?'),
         a: b(
-          `Nein, die Schulung der Geschäftsleitung ersetzt er nicht. Laut BSI kann ein Live-Hack sie aber wirksam ergänzen. [Hinweise des BSI](${LINKS.bsiNis2})`,
-          `No, it does not replace the training management has to complete. According to the BSI, though, a live hack can be an effective addition. [BSI guidance (German)](${LINKS.bsiNis2})`,
+          `Nein, die Schulung der Geschäftsleitung ersetzt er nicht. Laut BSI kann ein live vorgeführter Hackerangriff sie aber wirksam ergänzen. [Hinweise des BSI](${LINKS.bsiNis2})`,
+          `No, it does not replace the training management has to complete. According to the BSI, though, a live hacking demonstration can be an effective addition. [BSI guidance (German)](${LINKS.bsiNis2})`,
         ),
       },
       {
@@ -147,8 +176,8 @@ export const talk = {
     text: b('Zum Kopieren und Kürzen. Ein Foto schicke ich mit.', 'Copy it, shorten it. I will send a photo along.'),
     button: b('Text kopieren', 'Copy text'),
     body: b(
-      'Eine gewöhnliche E-Mail, ein Klick, und jemand Fremdes ist im Netz. Werner Francis Reineke zeigt live, wie Angreifer in Unternehmen einbrechen. Er fälscht eine E-Mail, übernimmt vor Publikum einen Rechner und erklärt, was davor schützt. Sie gehen mit einer kurzen Liste nach Hause: drei Aufgaben, zwei Fragen an die IT und eine Regel für die Buchhaltung. Vorwissen brauchen Sie nicht.',
-      'An ordinary email, one click, and a stranger is in the network. Werner Francis Reineke shows live how attackers break into companies. He forges an email, takes over a computer in front of the audience and explains what protects against it. You go home with a short list: three jobs, two questions for IT and one rule for accounting. No background needed.',
+      'Eine gewöhnliche E-Mail, ein Klick, und jemand Fremdes ist im Firmennetz. Werner Francis Reineke zeigt live, wie Hacker in Unternehmen einbrechen, mit einer gefälschten E-Mail und einem Computer, der vor Publikum übernommen wird. Danach geht es darum, was davor schützt. Sie gehen mit einer kurzen Checkliste nach Hause: drei Aufgaben, zwei Fragen an die IT und eine Regel für die Buchhaltung. Vorwissen brauchen Sie nicht.',
+      'An ordinary email, one click, and a stranger is in the company network. Werner Francis Reineke shows live how hackers break into companies, with a fake email and a computer that is taken over in front of the audience. Then it is all about what protects against it. You go home with a short checklist: three jobs, two questions for IT and one rule for accounting. No background needed.',
     ),
   },
 };

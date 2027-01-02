@@ -16,9 +16,12 @@ function Header() {
   ];
   return (
     <header className="site-header wrap" onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}>
-      <a className="brand" href={to('home')}>
-        {c.name}
-      </a>
+      <div className="identity">
+        <a className="brand" href={to('home')}>
+          {c.name}
+        </a>
+        <span className="descriptor">{c.descriptor}</span>
+      </div>
       <button type="button" className="menu-button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
         {c.menu}
       </button>
@@ -39,14 +42,16 @@ function Header() {
 function Footer() {
   const { c, page, to } = useSite();
   return (
-    <footer className="site-footer wrap">
-      <strong>{c.name}</strong>
-      {['imprint', 'privacy'].map((key) => (
-        <a key={key} href={to(key)} aria-current={key === page ? 'page' : undefined}>
-          {c.nav[key]}
-        </a>
-      ))}
-      <a href={`mailto:${COMPANY.mail}`}>{COMPANY.mail}</a>
+    <footer className="site-footer">
+      <div className="wrap">
+        <strong>{c.name}</strong>
+        {['imprint', 'privacy'].map((key) => (
+          <a key={key} href={to(key)} aria-current={key === page ? 'page' : undefined}>
+            {c.nav[key]}
+          </a>
+        ))}
+        <a href={`mailto:${COMPANY.mail}`}>{COMPANY.mail}</a>
+      </div>
     </footer>
   );
 }
@@ -58,11 +63,13 @@ export default function Layout({ children }) {
       <a className="skip" href="#inhalt">
         {c.skip}
       </a>
-      <Header />
-      <main id="inhalt" tabIndex={-1}>
-        {children}
-      </main>
-      <Footer />
+      <div className="site">
+        <Header />
+        <main id="inhalt" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
+      </div>
       <Ticker label={c.tickerLabel} />
     </div>
   );

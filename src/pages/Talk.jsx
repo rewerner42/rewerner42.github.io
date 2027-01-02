@@ -1,34 +1,63 @@
 import { useState } from 'react';
+import AboutMe from '../components/AboutMe.jsx';
 import Contact from '../components/Contact.jsx';
-import { ArrowLink, Button, CopyButton, H2, Lead, Plus, Section, T, usePhone, useSite } from '../components/ui.jsx';
+import { ArrowLink, Button, CopyButton, H2, Lead, PageTop, Plus, Section, T, usePhone, useSite } from '../components/ui.jsx';
 import { talk } from '../content/talk.js';
 import { pick } from '../i18n.js';
 
+function Top({ t }) {
+  const { c } = useSite();
+  const facts = (
+    <>
+      <h2>{t.factsHeading}</h2>
+      <dl className="facts">
+        {t.facts.map((fact) => (
+          <div key={fact.title}>
+            <dt>
+              <T>{fact.title}</T>
+            </dt>
+            <dd>
+              <T>{fact.text}</T>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+  return (
+    <PageTop title={t.heading} lead={t.lead} aside={facts}>
+      <div className="actions">
+        <Button href="#anfrage">{c.ask}</Button>
+        <ArrowLink href="#einladung">{t.invitationLink}</ArrowLink>
+      </div>
+    </PageTop>
+  );
+}
+
 function Program({ t }) {
   return (
-    <Section tone="light" id="ablauf">
+    <Section id="ablauf">
       <H2>{t.heading}</H2>
       <div className="program">
-        <div className="program-head" aria-hidden="true">
-          <span className="live-key">{t.legend}</span>
+        <div className="program-head muted" aria-hidden="true">
           <span>{t.seeLabel}</span>
           <span>{t.aboutLabel}</span>
         </div>
         <ol>
           {t.parts.map((part) => (
-            <li key={part.title} className={part.live ? 'program-row live' : 'program-row'}>
+            <li key={part.title} className="program-row">
               <h3>
                 <span>
                   <T>{part.title}</T>
                 </span>
-                {part.live && <span className="live-tag">{t.live}</span>}
+                {part.live && <span className="tag">{t.live}</span>}
               </h3>
               <p>
-                <strong className="phone-only">{t.seeLabel}: </strong>
+                <strong className="program-label">{t.seeLabel}: </strong>
                 <T>{part.see}</T>
               </p>
               <p>
-                <strong className="phone-only">{t.aboutLabel}: </strong>
+                <strong className="program-label">{t.aboutLabel}: </strong>
                 <T>{part.about}</T>
               </p>
             </li>
@@ -41,7 +70,7 @@ function Program({ t }) {
 
 function ForWhom({ t }) {
   return (
-    <Section tone="panel">
+    <Section tone="grey">
       <div className="columns">
         <div>
           <H2>{t.joinIn.heading}</H2>
@@ -49,22 +78,32 @@ function ForWhom({ t }) {
           <dl className="ruled">
             {t.joinIn.questions.map((question) => (
               <div key={question.title}>
-                <dt><T>{question.title}</T></dt>
-                <dd><T>{question.text}</T></dd>
+                <dt>
+                  <T>{question.title}</T>
+                </dt>
+                <dd>
+                  <T>{question.text}</T>
+                </dd>
               </div>
             ))}
           </dl>
-          <p className="strong-note"><T>{t.joinIn.call}</T></p>
+          <p className="strong-note">
+            <T>{t.joinIn.call}</T>
+          </p>
         </div>
         <div>
           <H2>{t.occasions.heading}</H2>
-          <ul className="ruled first-space">
+          <ul className="ruled">
             {t.occasions.list.map((occasion) => (
               <li key={occasion.title}>
-                <h3><T>{occasion.title}</T></h3>
-                <p><T>{occasion.text}</T></p>
-                <p className="proof">
-                  {t.occasions.proof} {occasion.before}
+                <h3>
+                  <T>{occasion.title}</T>
+                </h3>
+                <p>
+                  <T>{occasion.text}</T>
+                </p>
+                <p className="muted before">
+                  {t.occasions.proof} <T>{occasion.before}</T>
                 </p>
               </li>
             ))}
@@ -80,7 +119,7 @@ function Questions({ t }) {
   const phone = usePhone();
   const [open, setOpen] = useState(-1);
   return (
-    <Section tone="light" id="fragen">
+    <Section id="fragen">
       <H2>{t.heading}</H2>
       <div className="faq">
         {t.list.map((entry, i) => (
@@ -114,7 +153,7 @@ function Questions({ t }) {
 
 function Invitation({ t, title }) {
   return (
-    <Section id="einladung">
+    <Section tone="grey" id="einladung">
       <div className="columns">
         <div>
           <H2>{t.invitationLink}</H2>
@@ -124,7 +163,7 @@ function Invitation({ t, title }) {
           </div>
         </div>
         <div className="invitation">
-          <p className="invitation-title">{title}</p>
+          <p className="display">{title}</p>
           <p>
             <T>{t.invitation.body}</T>
           </p>
@@ -139,39 +178,12 @@ export default function Talk() {
   const t = pick(talk, lang);
   return (
     <>
-      <section className="talk-hero tone-dark">
-        <div className="wrap">
-          <div className="digits red-digits" aria-hidden="true">
-            0:45
-          </div>
-          <div className="talk-intro">
-            <div>
-              <h1 className="h1">
-                <span>{c.title[0]}</span> <span>{c.title[1]}</span>
-              </h1>
-              <Lead>{t.lead}</Lead>
-              <div className="actions">
-                <Button href="#anfrage">{c.ask}</Button>
-                <ArrowLink href="#einladung">{t.invitationLink}</ArrowLink>
-              </div>
-            </div>
-            <dl className="ruled facts">
-              {t.facts.map((fact) => (
-                <div key={fact.title}>
-                  <dt><T>{fact.title}</T></dt>
-                  <dd>
-                    <T>{fact.text}</T>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </section>
+      <Top t={t} />
       <Program t={t.program} />
       <ForWhom t={t} />
       <Questions t={t.faq} />
-      <Invitation t={t} title={c.title.join(' ')} />
+      <Invitation t={t} title={c.title} />
+      <AboutMe />
       <Contact />
     </>
   );

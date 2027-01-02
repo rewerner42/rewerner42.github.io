@@ -131,8 +131,8 @@ export const privacy = {
       heading: b('Wenn Sie einen Termin buchen', 'When you book an appointment'),
       text: [
         b(
-          'Der Link „15 Minuten buchen“ öffnet eine Buchungsseite von Microsoft. Erst dann bekommt Microsoft Daten von Ihnen. Was Sie dort eintragen, verwenden wir nur für den Termin (Art. 6 Abs. 1 Buchst. b oder f DSGVO). Mehr dazu steht in der [Datenschutzerklärung von Microsoft](https://privacy.microsoft.com/de-de/privacystatement).',
-          'The link “Book 15 minutes” opens a booking page by Microsoft. Only then does Microsoft receive data from you. We use what you enter there for the appointment only (Art. 6 (1) (b) or (f) GDPR). See [Microsoft’s privacy statement](https://privacy.microsoft.com/en-us/privacystatement).',
+          'Der Link „Gespräch vereinbaren (15 Minuten)“ öffnet eine Buchungsseite von Microsoft. Erst dann bekommt Microsoft Daten von Ihnen. Was Sie dort eintragen, verwenden wir nur für den Termin (Art. 6 Abs. 1 Buchst. b oder f DSGVO). Mehr dazu steht in der [Datenschutzerklärung von Microsoft](https://privacy.microsoft.com/de-de/privacystatement).',
+          'The link “Book a 15-minute call” opens a booking page by Microsoft. Only then does Microsoft receive data from you. We use what you enter there for the appointment only (Art. 6 (1) (b) or (f) GDPR). See [Microsoft’s privacy statement](https://privacy.microsoft.com/en-us/privacystatement).',
         ),
       ],
     },

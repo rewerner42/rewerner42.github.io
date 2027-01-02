@@ -9,8 +9,8 @@ export const about = {
   ),
   text: [
     b(
-      'Auf der Bühne breche ich ein. Im Alltag macht es mein Team den Angreifern so schwer wie möglich.',
-      'On stage I break in. Day to day, my team makes it as hard as possible for attackers.',
+      'Auf der Bühne hacke ich. Im Alltag macht es mein Team Hackern so schwer wie möglich.',
+      'On stage I hack. Day to day, my team makes it as hard as possible for hackers.',
     ),
     b(
       'Angefangen habe ich mit Maschinenbau an der ETH Zürich. Danach habe ich in Chicago Cybersecurity studiert und Software entwickelt. Seit 2022 leite ich die Reineke Technik GmbH in Salzkotten. Viele sagen einfach Werner Reineke zu mir.',
@@ -100,7 +100,7 @@ export const about = {
         kind: b('Video-Interview', 'Video interview'),
         title: 'Die hackersichere Bäckerei',
         by: 'Bäckerwelt',
-        href: 'https://www.baeckerwelt.de/news/video-die-hackersichere-baeckerei-interview-mit-werner-francis-reineke/',
+        href: LINKS.video,
       },
       {
         kind: b('Porträt', 'Profile'),

@@ -21,7 +21,7 @@ const GAMES = ['/foxman/', '/invade/', '/steinschlag/', '/ballwechsel/'];
 
 const escapeHtml = (value) =>
   String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = (text) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+const plain = (text) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replaceAll('**', '');
 const url = (page, lang) => ORIGIN + PATHS[page][lang];
 
 // ---------------------------------------------------------------- structured data

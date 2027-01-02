@@ -1,65 +1,64 @@
 import { b } from '../i18n.js';
 import { LINKS } from '../site.js';
 
+/** The checklist. `title` is the line to tick off, `heading` replaces it where the group already says who is asked. */
 export const guests = {
-  emergency: {
-    heading: b('Läuft gerade ein Angriff?', 'Under attack right now?'),
-    steps: [b('Netzwerkkabel ziehen, WLAN aus.', 'Pull the network cable, wifi off.'), b('Rechner anlassen.', 'Leave the computer on.')],
-    call: b('Anrufen:', 'Call:'),
-    bsi: b('Hilfe vom BSI', 'BSI guide (German)'),
-    police: b('Polizei einschalten', 'Police (German)'),
-  },
-
-  heading: b('Ihre Liste für\u00a0Montag', 'Your list for\u00a0Monday'),
+  heading: b('Checkliste zum Vortrag', 'Checklist from the talk'),
   lead: b(
-    'Im Vortrag habe ich live gezeigt, wie Angreifer in Unternehmen hineinkommen. Diese sechs Punkte halten sie auf oder den Schaden klein.',
-    'In the talk I showed live how attackers get into companies. These six points stop them or keep the damage small.',
+    'Diese sechs Punkte halten Hacker auf oder begrenzen den Schaden. Sie helfen auch, wenn Sie nicht im Vortrag waren.',
+    'These six points stop hackers or limit the damage. They help even if you have not seen the talk.',
   ),
-  todo: b('Haken Sie ab, was bei Ihnen schon steht.', 'Tick off what you already have in place.'),
-  missed: b('Nicht dabei gewesen? Das war zu sehen', 'Weren’t there? This is what you missed'),
-  why: b('Darum hilft es', 'Why it helps'),
-  good: b('Gute Antwort:', 'Good answer:'),
-  bad: b('Hier nachhaken:', 'Ask again if you hear:'),
-  copyRule: b('Regel kopieren', 'Copy the rule'),
-  quote: b('„%“', '“%”'),
+  forwardButton: b('Checkliste weiterleiten', 'Forward the checklist'),
+  recapLink: b('Was im Vortrag zu sehen war', 'What the talk showed'),
+  todo: b('Haken Sie ab, was bei Ihnen schon erledigt ist', 'Tick off what you have already done'),
   status: [
-    b('Punkt 1 schaffen Sie noch heute.', 'You can do point 1 today.'),
-    b('Der Anfang ist gemacht.', 'You have made a start.'),
-    b('Zwei stehen, vier fehlen noch.', 'Two in place, four to go.'),
-    b('Die Hälfte steht.', 'Half of it is in place.'),
-    b('Nur noch zwei.', 'Only two left.'),
-    b('Einer fehlt noch.', 'One left.'),
-    b('Alles erledigt. Wer jetzt kommt, muss sich anstrengen.', 'All done. Anyone who tries now has to work for it.'),
+    b('Noch ist nichts abgehakt. Punkt 1 schaffen Sie noch heute.', 'Nothing ticked yet. You can do point 1 today.'),
+    b('Einer von sechs ist erledigt. Der Anfang ist gemacht.', 'One of six is done. You have made a start.'),
+    b('Zwei von sechs sind erledigt.', 'Two of six are done.'),
+    b('Die Hälfte ist erledigt.', 'Half of them are done.'),
+    b('Vier von sechs sind erledigt. Nur noch zwei.', 'Four of six are done. Only two left.'),
+    b('Fünf von sechs sind erledigt. Einer fehlt noch.', 'Five of six are done. One left.'),
+    b('Alles erledigt. So haben es Hacker schwer.', 'All done. That makes it hard for hackers.'),
   ],
   notSaved: b(
     'Gespeichert wird nichts. Wenn Sie die Seite schließen, sind die Häkchen weg.',
     'Nothing is saved. Close the page and the ticks are gone.',
   ),
 
+  bsi: b('Hilfe vom BSI', 'BSI guide (German)'),
+  police: b('Polizei einschalten', 'Police (German)'),
+
+  details: b('Die sechs Punkte erklärt', 'The six points explained'),
+  why: b('Darum hilft es', 'Why it helps'),
+  good: b('Gute Antwort:', 'Good answer:'),
+  bad: b('Hier nachhaken:', 'Ask again if you hear:'),
+  copyRule: b('Regel kopieren', 'Copy the rule'),
+  quote: b('„%“', '“%”'),
+
   groups: [
     {
       heading: b('Drei Aufgaben für Sie', 'Three jobs for you'),
       items: [
         {
-          title: b('Nummer aufhängen', 'Put up the number'),
+          title: b('Notfallnummer aushängen', 'Put up an emergency number'),
           text: b(
-            'Wen rufen Ihre Leute im Notfall an, auch nachts und am Wochenende? Schreiben Sie die Nummer auf Papier, denn im Ernstfall bleibt der Bildschirm dunkel.',
-            'Who do your people call in an emergency, even at night and at the weekend? Write the number on paper, because in an emergency the screen stays dark.',
+            'Wen rufen Ihre Leute im Notfall an, auch nachts und am Wochenende? Schreiben Sie die Nummer auf Papier, denn nach einem Angriff bleibt der Bildschirm vielleicht dunkel.',
+            'Who do your people call in an emergency, even at night and at the weekend? Write the number on paper, because after an attack the screen may stay dark.',
           ),
-          why: b('Im Ernstfall weiß jeder sofort, wen er anruft.', 'In an emergency, everyone knows straight away who to call.'),
+          why: b('Im Notfall weiß jeder sofort, wen er anruft.', 'In an emergency, everyone knows straight away who to call.'),
           link: { label: b('Notfallkarte des BSI zum Ausdrucken', 'BSI emergency card to print'), href: LINKS.bsiCard },
         },
         {
-          title: b('Krisenleitung bestimmen', 'Name a crisis lead'),
+          title: b('Festlegen, wer im Notfall entscheidet', 'Decide who is in charge in an emergency'),
           text: b(
-            'Wer führt, wenn es ernst wird, und wer vertritt? Das BSI rät zu jemandem aus der Leitung, nach Möglichkeit nicht zum Kopf des Unternehmens.',
-            'Who leads when it gets serious, and who stands in? The BSI, Germany’s cyber security office, advises someone from management, if possible not the head of the company.',
+            'Wer entscheidet, wenn es ernst wird, und wer vertritt? Das Bundesamt für Sicherheit in der Informationstechnik (BSI) rät zu jemandem aus der Leitung, nach Möglichkeit nicht zum Kopf des Unternehmens.',
+            'Who decides when it gets serious, and who stands in? The BSI, Germany’s cyber security office, advises someone from management, if possible not the head of the company.',
           ),
           why: b('Eine Person entscheidet, statt dass alle durcheinanderreden.', 'One person decides, instead of everyone talking at once.'),
           link: { label: b('Erste Hilfe des BSI, Seite 9', 'BSI first aid guide, page 9 (German)'), href: LINKS.bsiFirstAid },
         },
         {
-          title: b('Sicherung testen', 'Test the backup'),
+          title: b('Prüfen, ob die Datensicherung funktioniert', 'Check that the data backup works'),
           text: b(
             'Lassen Sie sich eine Datei von letzter Woche zurückholen und schauen Sie dabei zu. Fragen Sie, wie lange das für das ganze Unternehmen dauert.',
             'Have someone restore a file from last week while you watch. Ask how long it would take for the whole company.',
@@ -75,21 +74,26 @@ export const guests = {
       heading: b('Zwei Fragen an Ihre IT', 'Two questions for your IT'),
       items: [
         {
-          title: b('Welche Geräte bekommen keine Updates mehr?', 'Which devices no longer get updates?'),
+          title: b('Die IT fragen: Welche Geräte bekommen keine Updates mehr?', 'Ask your IT: which devices no longer get updates?'),
+          heading: b('Welche Geräte bekommen keine Updates mehr?', 'Which devices no longer get updates?'),
           good: b('„Hier ist die Liste. Diese drei trennen wir vom Netz.“', '“Here is the list. We are taking these three off the network.”'),
           bad: b('„Da müsste ich nachsehen.“', '“I would have to check.”'),
           why: b(
-            'Über alte Geräte kommt man am leichtesten hinein. Was Sie kennen, können Sie vom Netz nehmen.',
-            'Old devices are the easiest way in. Once you know them, you can take them off the network.',
+            'Über alte Geräte kommen Hacker am leichtesten hinein. Was Sie kennen, können Sie vom Netz nehmen.',
+            'Old devices are the easiest way in for hackers. Once you know them, you can take them off the network.',
           ),
         },
         {
-          title: b('Liegt eine Sicherung getrennt vom Netz?', 'Is one backup kept off the network?'),
+          title: b(
+            'Die IT fragen: Liegt eine Kopie der Daten getrennt vom Firmennetz?',
+            'Ask your IT: is one copy of the data kept off the company network?',
+          ),
+          heading: b('Liegt eine Kopie der Daten getrennt vom Firmennetz?', 'Is one copy of the data kept off the company network?'),
           good: b('„Ja. Getestet haben wir sie zuletzt vor vier Wochen.“', '“Yes. We last tested it four weeks ago.”'),
-          bad: b('„Die läuft jede Nacht automatisch.“', '“It runs automatically every night.”'),
+          bad: b('„Die Sicherung läuft jede Nacht automatisch.“', '“The backup runs automatically every night.”'),
           why: b(
-            'Eine Sicherung am Netz kann beim Angriff mit verschlüsselt werden.',
-            'A backup on the network can be encrypted along with everything else.',
+            'Eine Kopie im Firmennetz können Hacker beim Angriff mit sperren.',
+            'Hackers can lock a copy on the company network along with everything else.',
           ),
         },
       ],
@@ -103,38 +107,38 @@ export const guests = {
             'Neue Bankverbindung oder eilige Überweisung? Erst anrufen, unter der Nummer, die wir schon haben. Das gilt auch, wenn die E-Mail von mir kommt.',
             'New bank details or an urgent transfer? Call first, on the number we already have. That applies even if the email comes from me.',
           ),
-          why: b('Dann reicht eine gefälschte E-Mail allein nicht mehr.', 'Then a forged email on its own is no longer enough.'),
+          why: b('Dann reicht eine gefälschte E-Mail allein nicht mehr.', 'Then a fake email on its own is no longer enough.'),
         },
       ],
     },
   ],
 
   help: {
-    heading: b('Allein zu viel?', 'Too much on your own?'),
-    text: b('Mein Team bei Reineke Technik geht die Liste mit Ihnen durch.', 'My team at Reineke Technik will go through the list with you.'),
+    heading: b('Brauchen Sie Hilfe dabei?', 'Would you like help with it?'),
+    text: b('Mein Team bei Reineke Technik geht die Checkliste mit Ihnen durch.', 'My team at Reineke Technik will go through the checklist with you.'),
     sharp: b(
       'Sie waren auf der Sharp Innovation Tour? Dann fragen Sie bitte Ihre Ansprechperson bei Sharp.',
       'Were you at the Sharp Innovation Tour? Then please ask your contact at Sharp.',
     ),
   },
   forward: {
-    heading: b('Liste weitergeben', 'Pass the list on'),
+    heading: b('Checkliste weitergeben', 'Pass the checklist on'),
     text: b(
       'An Ihre Stellvertretung, Ihre IT und die Buchhaltung. Die E-Mail ist schon geschrieben.',
       'To your deputy, your IT and accounting. The email is already written.',
     ),
-    button: b('Liste per E-Mail schicken', 'Send the list by email'),
-    subject: b('Unsere Liste für Montag', 'Our list for Monday'),
+    button: b('Checkliste per E-Mail schicken', 'Send the checklist by email'),
+    subject: b('Unsere Checkliste gegen Hackerangriffe', 'Our checklist against cyber attacks'),
     body: b(
       [
         'Drei Aufgaben für die Leitung',
-        '1. Nummer für den Notfall aufhängen',
-        '2. Krisenleitung und Vertretung bestimmen',
-        '3. Eine Datei von letzter Woche zurückholen lassen',
+        '1. Notfallnummer aushängen',
+        '2. Festlegen, wer im Notfall entscheidet und wer vertritt',
+        '3. Prüfen, ob die Datensicherung funktioniert: eine Datei von letzter Woche zurückholen lassen',
         '',
         'Zwei Fragen an die IT',
         '4. Welche Geräte bekommen keine Updates mehr?',
-        '5. Liegt eine Sicherung getrennt vom Netz?',
+        '5. Liegt eine Kopie der Daten getrennt vom Firmennetz?',
         '',
         'Eine Regel für die Buchhaltung',
         '6. Neue Bankverbindung oder eilige Überweisung? Erst anrufen, unter der Nummer, die wir schon haben.',
@@ -143,13 +147,13 @@ export const guests = {
       ].join('\n'),
       [
         'Three jobs for management',
-        '1. Put up the emergency number',
-        '2. Name a crisis lead and a stand-in',
-        '3. Have a file from last week restored',
+        '1. Put up an emergency number',
+        '2. Decide who is in charge in an emergency and who stands in',
+        '3. Check that the data backup works: have a file from last week restored',
         '',
         'Two questions for IT',
         '4. Which devices no longer get updates?',
-        '5. Is one backup kept off the network?',
+        '5. Is one copy of the data kept off the company network?',
         '',
         'One rule for accounting',
         '6. New bank details or an urgent transfer? Call first, on the number we already have.',
@@ -162,21 +166,21 @@ export const guests = {
   recap: {
     heading: b('Was im Vortrag zu sehen war', 'What the talk showed'),
     text: b(
-      'Drei Vorführungen, alle live. So gehen auch echte Angreifer vor: reinkommen, umschauen, Geld machen.',
-      'Three demonstrations, all live. Real attackers work the same way: get in, look around, make money.',
+      'Drei Vorführungen, alle live. So gehen auch echte Hacker vor: Sie brechen ein, sehen sich um und machen daraus Geld.',
+      'Three demonstrations, all live. Real hackers work the same way: they break in, look around and turn it into money.',
     ),
     demos: [
       {
-        title: b('Die gefälschte E-Mail', 'The forged email'),
+        title: b('Die gefälschte E-Mail', 'The fake email'),
         text: b(
-          'Der Absender sah vertraut aus, geschickt habe ich sie. Dagegen helfen Punkt 6 und ein Schutz namens DMARC.',
-          'The sender looked familiar. I was the one who sent it. Point 6 helps, and so does a safeguard called DMARC.',
+          'Der Absender sah vertraut aus, in Wahrheit habe ich sie geschickt. Dagegen helfen Punkt 6 und ein Schutz namens DMARC.',
+          'The sender looked familiar. In fact, I sent it. Point 6 helps, and so does a safeguard called DMARC.',
         ),
       },
       {
-        title: b('Der Einbruch', 'The break-in'),
+        title: b('Der Hackerangriff', 'The cyber attack'),
         text: b(
-          'Ich habe einen Rechner übernommen, dem ein Update fehlte. Dagegen helfen Punkt 3, 4 und 5.',
+          'Ich habe einen Computer übernommen, dem ein Update fehlte. Dagegen helfen Punkt 3, 4 und 5.',
           'I took over a computer that was missing an update. Points 3, 4 and 5 help.',
         ),
       },
@@ -191,10 +195,10 @@ export const guests = {
   },
 
   next: {
-    heading: b('Als Nächstes: 2 Minuten für Ihre Domain', 'Next: 2 minutes for your domain'),
+    heading: b('Kann jemand E-Mails in Ihrem Namen verschicken?', 'Can someone send emails in your name?'),
     text: b(
-      'Kann jemand E-Mails in Ihrem Namen verschicken? Der Domain-Check meines Teams zeigt es Ihnen, kostenlos und ohne Anmeldung.',
-      'Can someone send emails in your name? My team’s domain check tells you, free and without signing up. The page is in German.',
+      'Ein Test meines Teams zeigt es Ihnen in zwei Minuten, kostenlos und ohne Anmeldung.',
+      'A test by my team shows you in two minutes, free and without signing up. The page is in German.',
     ),
   },
 };

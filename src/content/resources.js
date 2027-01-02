@@ -5,32 +5,19 @@ import fuchsjagd from '../assets/spiel-fuchsjagd.webp';
 import invaders from '../assets/spiel-neon-invaders.webp';
 import steinschlag from '../assets/spiel-steinschlag.webp';
 
-const tip = (title, text, button, by, href) => ({ title, text, button, by, href });
 const item = (title, text, by, note, href) => ({ title, text, by, note, href });
 
-/** Four amounts of time. `minutes` draws the bar to scale, `tip` is the suggestion, `phoneTip` replaces it where the first one needs a computer. */
-const times = [
+/** Sorted by how long they take. `summary` stands in for the entries while a group is folded on the phone. */
+const groups = [
   {
-    clock: '0:02',
-    minutes: 2,
     name: b('2 Minuten', '2 minutes'),
     summary: b('Domain, Passwort, Datenleck, Betrugs-E-Mails', 'Domain, password, data leaks, scam emails'),
-    tip: tip(
-      b('Prüfen Sie Ihre Domain', 'Check your domain'),
-      b(
-        'Eintippen, ein paar Sekunden warten, Ergebnis lesen. Sie sehen, was schon gut ist und was noch fehlt.',
-        'Type it in, wait a few seconds, read the result. You see what is already good and what is missing.',
-      ),
-      b('Domain prüfen', 'Check your domain'),
-      b('Von meinem Team bei Reineke Technik', 'By my team at Reineke Technik, in German'),
-      LINKS.scan,
-    ),
     items: [
       item(
         b('Domain-Check', 'Domain check'),
         b(
           'Zeigt, ob Ihre E-Mails vor Fälschung geschützt sind und wie gut Ihre Website abgesichert ist.',
-          'Shows whether your emails are protected against forgery and how well your website is secured.',
+          'Shows whether your emails are protected against fakes and how well your website is secured.',
         ),
         b('Reineke Technik, mein Team', 'Reineke Technik, my team'),
         b('Deutsch, ohne Anmeldung', 'German, no sign-up'),
@@ -66,24 +53,12 @@ const times = [
     ],
   },
   {
-    clock: '0:20',
-    minutes: 20,
     name: b('20 Minuten', '20 minutes'),
-    summary: b('Phishing-Test, Firmen-Check, Notfallkarte', 'Phishing test, company check, emergency card'),
-    tip: tip(
-      b('Erkennen Sie die gefälschte E-Mail?', 'Can you spot the forged email?'),
-      b(
-        'Der Test zeigt echte und gefälschte Nachrichten. Nach jeder Antwort sehen Sie, woran man den Unterschied merkt.',
-        'The test shows real and forged messages. After each answer you see how to tell them apart.',
-      ),
-      b('Test starten', 'Start the test'),
-      b('Von Jigsaw, einem Team von Google', 'By Jigsaw, a team at Google'),
-      LINKS.phishingQuiz,
-    ),
+    summary: b('Gefälschte E-Mails, Firmen-Check, Notfallkarte', 'Fake emails, company check, emergency card'),
     items: [
       item(
-        b('Phishing-Test', 'Phishing test'),
-        b('Echt oder gefälscht? Mit Auflösung nach jeder Nachricht.', 'Real or forged? With the answer after every message.'),
+        b('Gefälschte E-Mails erkennen', 'Spot the fake emails'),
+        b('Echt oder gefälscht? Mit Auflösung nach jeder Nachricht.', 'Real or fake? With the answer after every message.'),
         b('Jigsaw, ein Team von Google', 'Jigsaw, a team at Google'),
         b('Deutsch und Englisch, Google setzt Cookies', 'German and English, Google sets cookies'),
         LINKS.phishingQuiz,
@@ -108,30 +83,8 @@ const times = [
     ],
   },
   {
-    clock: '1:00',
-    minutes: 60,
     name: b('1 Stunde', '1 hour'),
     summary: b('Zwei Spiele und ein Podcast', 'An exercise, a card game, a podcast'),
-    tip: tip(
-      b('Spielen Sie den Ernstfall durch', 'Rehearse the emergency'),
-      b(
-        'Ihre Firma wird angegriffen, und Sie entscheiden, was zu tun ist. Ein Spiel im Stil alter Videospiele.',
-        'Your team sits around a table while someone reads out what is happening. What do you do?',
-      ),
-      b('Spiel öffnen', 'Choose an exercise'),
-      b('Von der TH Köln, läuft nur am Computer und lädt etwas länger', 'By the UK’s National Cyber Security Centre'),
-      LINKS.exercise,
-    ),
-    phoneTip: tip(
-      b('Hören Sie, was ein Angriff anrichtet', 'Listen to a true hacker story'),
-      b(
-        '2021 legen Hacker die Verwaltung von Anhalt-Bitterfeld lahm. Der Landkreis ruft den Katastrophenfall aus, für 210 Tage.',
-        'Darknet Diaries tells true stories about hackers, break-ins and fraud.',
-      ),
-      b('Podcast anhören', 'Listen to the podcast'),
-      b('Vom MDR, sechs Folgen von rund 50 Minuten', 'By Jack Rhysider, about an hour per episode'),
-      LINKS.podcast,
-    ),
     items: [
       item(
         b('ReACD', 'Exercise in a Box'),
@@ -163,30 +116,8 @@ const times = [
     ],
   },
   {
-    clock: '3:00',
-    minutes: 180,
     name: b('Ein Abend', 'An evening'),
     summary: b('Krimi, Geheimschriften und ein Kurs', 'A detective game, puzzles, a course'),
-    tip: tip(
-      b('Überführen Sie einen Hacker', 'Catch a hacker'),
-      b(
-        'Sie durchsuchen die Akten zum Fall, bis Sie den Täter haben. Die Befehle dafür werden erklärt.',
-        'KC7 is a detective game: someone has broken in, and you follow the traces. There is a case for beginners.',
-      ),
-      b('Fall übernehmen', 'Take the case'),
-      b('Vom Schülerlabor des Helmholtz-Zentrums CISPA, für Schulen und privat', 'By the KC7 Foundation'),
-      LINKS.detective,
-    ),
-    phoneTip: tip(
-      b('Lernen Sie die Tricks der Betrüger kennen', 'Learn how the scams work'),
-      b(
-        'Kurze Videos und Quizfragen, von Phishing bis Deepfakes. Der ganze Kurs dauert rund drei Stunden, jede Lektion geht auch einzeln.',
-        'Short videos and quiz questions, from phishing to deepfakes. The whole course takes about three hours, or you pick single lessons.',
-      ),
-      b('Kurs öffnen', 'Open the course'),
-      b('SecAware.nrw, von zwei Hochschulen aus Nordrhein-Westfalen', 'SecAware.nrw, by two universities in North Rhine-Westphalia'),
-      LINKS.course,
-    ),
     items: [
       item(
         b('Finde den Hacker', 'KC7'),
@@ -223,13 +154,13 @@ const times = [
 ];
 
 export const resources = {
-  heading: b('Wie viel Zeit haben Sie?', 'How much time do you have?'),
+  heading: b('Kostenlose Tests und Übungen', 'Free tests and exercises'),
   lead: b(
-    'Hier finden Sie Prüfungen, Übungen und Spiele rund um Cybersicherheit. Alles ist kostenlos und danach sortiert, wie lange es dauert.',
-    'Checks, exercises and games about cyber security. Everything is free and sorted by how long it takes.',
+    'Prüfen Sie, wie gut Sie vor Hackern geschützt sind. Die kürzesten Tests dauern zwei Minuten, manche Übung füllt einen Abend.',
+    'Check how well you are protected against hackers. The shortest tests take two minutes, some exercises fill an evening.',
   ),
-  emergencyLink: b('Angriff läuft gerade? Zur ersten Hilfe', 'Under attack right now? Go to first aid'),
-  times,
+  start: b('Ersten Test starten', 'Start the first test'),
+  startersHeading: b('Mit diesen dreien können Sie anfangen', 'Three good ones to start with'),
 
   domain: {
     heading: b('Kann jemand E-Mails in Ihrem Namen verschicken?', 'Can someone send emails in your name?'),
@@ -244,7 +175,7 @@ export const resources = {
     checks: [
       {
         title: b('Ihre E-Mails', 'Your emails'),
-        text: b('Wer darf in Ihrem Namen schreiben, und was passiert mit Fälschungen?', 'Who may write in your name, and what happens to forgeries?'),
+        text: b('Wer darf in Ihrem Namen schreiben, und was passiert mit Fälschungen?', 'Who may write in your name, and what happens to fakes?'),
       },
       {
         title: b('Ihre Website', 'Your website'),
@@ -253,7 +184,7 @@ export const resources = {
       },
       {
         title: b('Ihr Eintrag im Netz', 'Your address record'),
-        text: b('Sind die Angaben zu Ihrer Domain gegen Fälschung gesichert?', 'Are the records behind your domain protected against forgery?'),
+        text: b('Sind die Angaben zu Ihrer Domain gegen Fälschung gesichert?', 'Are the records behind your domain protected against tampering?'),
       },
     ],
     note: b(
@@ -263,15 +194,14 @@ export const resources = {
   },
 
   list: {
-    heading: b('Die ganze Liste', 'The full list'),
+    groups,
     columns: [b('Was Sie bekommen', 'What you get'), b('Von wem', 'Who runs it'), b('Gut zu wissen', 'Good to know')],
   },
 
   live: {
-    heading: b('Angriffe, live', 'Attacks, live'),
+    heading: b('Hackerangriffe live verfolgen', 'Watch cyber attacks live'),
     text: b('Für alle, die sagen: „Uns greift doch keiner an.“', 'For everyone who says: “Nobody would attack us.”'),
-    clock: '24/7',
-    name: b('rund um die Uhr', 'around the clock'),
+    name: b('Rund um die Uhr', 'Around the clock'),
     items: [
       item(
         'Sicherheitstacho',
@@ -310,13 +240,8 @@ export const resources = {
     ),
   },
 
-  emergency: {
-    heading: b('Schon passiert?', 'Already happened?'),
-    text: b(
-      'Netzwerkkabel ziehen, WLAN aus, Rechner anlassen. Dann holen Sie Hilfe.',
-      'Pull the network cable, turn off wifi, leave the computer on. Then get help.',
-    ),
-    team: b('Mein Team erreichen Sie unter', 'You can reach my team on'),
+  help: {
+    heading: b('Weitere Hilfe', 'More help'),
     items: [
       {
         title: b('Was jetzt zu tun ist', 'What to do now'),
@@ -352,7 +277,7 @@ export const resources = {
 
   games: {
     heading: b('Vier Spiele für die Pause', 'Four games for your break'),
-    text: b('Direkt im Browser, am Rechner und am Handy.', 'Right in the browser, on a computer or a phone.'),
+    text: b('Direkt im Browser, am Computer und am Handy.', 'Right in the browser, on a computer or a phone.'),
     list: [
       {
         name: 'Fuchsjagd',
@@ -392,11 +317,10 @@ export const resources = {
   },
 
   booking: {
-    heading: b('Ergebnis gelesen, Fragen offen?', 'Questions about your result?'),
+    heading: b('Haben Sie Fragen zu Ihrem Ergebnis?', 'Questions about your result?'),
     text: b(
       'Suchen Sie sich einen Termin aus. In 15 Minuten klären wir, was als Nächstes sinnvoll ist.',
       'Pick a time. In 15 minutes we work out what makes sense next.',
     ),
-    call: b('Lieber anrufen?', 'Prefer to call?'),
   },
 };
